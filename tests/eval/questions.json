@@ -1,0 +1,380 @@
+{
+  "note": "Evaluation questions over sample-data/family.ttl (fictional). expect.all: every string must appear in the answer (case-insensitive); expect.any: at least one; expect.yes: the answer says yes (true) or no (false). oracle: a SPARQL query whose ?label results, stripped of the year, must equal expect.all; tests/test_eval_set.py checks that without a model.",
+  "questions": [
+    {
+      "id": "second-cousins",
+      "question": "Who are Ada Quillfeather's second cousins?",
+      "expect": {
+        "all": [
+          "Stanley Crumbleholme"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { ?x a fhkb:Person ; rdfs:label ?label . FILTER(app:isKin(?x, person:I402100000126, \"second cousin\")) }"
+    },
+    {
+      "id": "how-related-third",
+      "question": "How is Robert Hazelgrove related to Brian Crumbleholme?",
+      "expect": {
+        "all": [
+          "third cousin"
+        ]
+      }
+    },
+    {
+      "id": "grandchildren-born-in",
+      "question": "Which of Thomas Quillfeather (1841)'s grandchildren were born in Fernhollow?",
+      "expect": {
+        "all": [
+          "Arthur Quillfeather",
+          "Edith Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000101 fhkb:isGrandparentOf ?x . ?x rdfs:label ?label ; fhkb:birthPlace ?p . FILTER(CONTAINS(?p, \"Fernhollow\")) }"
+    },
+    {
+      "id": "married-twice",
+      "question": "Did anyone marry twice?",
+      "expect": {
+        "all": [
+          "Thomas Quillfeather",
+          "Arthur Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { ?m a fhkb:Marriage ; fhkb:hasPartner ?x . ?x rdfs:label ?label } GROUP BY ?x ?label HAVING(COUNT(?m) > 1)"
+    },
+    {
+      "id": "oldest-living-descendant",
+      "question": "Who is the oldest living descendant of Thomas Quillfeather born 1841?",
+      "expect": {
+        "all": [
+          "Joan Quillfeather"
+        ]
+      }
+    },
+    {
+      "id": "half-siblings",
+      "question": "Who are Peter Quillfeather's half-siblings?",
+      "expect": {
+        "all": [
+          "Ada Quillfeather",
+          "Leonard Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000128 fhkb:hasHalfSibling ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "children",
+      "question": "Who were Eliza Quillfeather's children?",
+      "expect": {
+        "all": [
+          "Walter Pennywhistle",
+          "Mabel Pennywhistle"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000107 fhkb:isParentOf ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "grandfather",
+      "question": "Who was Emily Quillfeather's grandfather?",
+      "expect": {
+        "all": [
+          "Arthur Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000140 fhkb:hasGrandfather ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "birthplace",
+      "question": "Where was Frederick Quillfeather born?",
+      "expect": {
+        "all": [
+          "Brindle Cove"
+        ]
+      }
+    },
+    {
+      "id": "death-year",
+      "question": "When did Walter Pennywhistle die?",
+      "expect": {
+        "all": [
+          "1916"
+        ]
+      }
+    },
+    {
+      "id": "first-cousins",
+      "question": "Who are Robert Hazelgrove's first cousins?",
+      "expect": {
+        "all": [
+          "Catherine Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000136 fhkb:hasFirstCousin ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "half-cousin-yes",
+      "question": "Is Emily Quillfeather a half first cousin of Susan Hazelgrove?",
+      "expect": {
+        "yes": true
+      }
+    },
+    {
+      "id": "how-related-removed",
+      "question": "How is Margaret Larkworthy related to Robert Hazelgrove?",
+      "expect": {
+        "all": [
+          "first cousin once removed"
+        ]
+      }
+    },
+    {
+      "id": "great-uncles",
+      "question": "Who are Stanley Crumbleholme's great-uncles and great-aunts?",
+      "expect": {
+        "all": [
+          "William Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000130 fhkb:hasGreatAuntOrUncle ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "born-in-country",
+      "question": "Who in the family was born in Australia?",
+      "expect": {
+        "all": [
+          "Helen Bramblecote",
+          "Gladys Fernsby",
+          "Brian Crumbleholme",
+          "Emily Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { ?x fhkb:birthPlace ?p ; rdfs:label ?label . FILTER(CONTAINS(?p, \"Australia\")) }"
+    },
+    {
+      "id": "died-in-town",
+      "question": "Who died in Port Ellery?",
+      "expect": {
+        "all": [
+          "Florence Quillfeather",
+          "Henry Marchbank",
+          "Lucy Gorsewick",
+          "Harold Marchbank",
+          "Stanley Crumbleholme",
+          "Gladys Fernsby"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { ?x fhkb:deathPlace ?p ; rdfs:label ?label . FILTER(CONTAINS(?p, \"Port Ellery\")) }"
+    },
+    {
+      "id": "born-before",
+      "question": "Who was born before 1850?",
+      "expect": {
+        "all": [
+          "Thomas Quillfeather",
+          "Hannah Brackenridge",
+          "Edmund Marchbank",
+          "Sarah Thistlewood"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { ?x fhkb:birthYear ?y ; rdfs:label ?label . FILTER(?y < 1850) }"
+    },
+    {
+      "id": "parents",
+      "question": "Who were the parents of Agnes Marchbank?",
+      "expect": {
+        "all": [
+          "Edmund Marchbank",
+          "Sarah Thistlewood"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000110 fhkb:hasParent ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "spouses",
+      "question": "Who did Arthur Quillfeather marry?",
+      "expect": {
+        "all": [
+          "Winifred Ashcombe",
+          "Ruth Tamberlane"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000115 fhkb:hasSpouse ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "nickname-mother",
+      "question": "Who is Bob's mother?",
+      "expect": {
+        "all": [
+          "Ada Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000136 fhkb:hasMother ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "descendants",
+      "question": "List all of William Quillfeather's descendants.",
+      "expect": {
+        "all": [
+          "Arthur Quillfeather",
+          "Edith Quillfeather",
+          "Ada Quillfeather",
+          "Leonard Quillfeather",
+          "Peter Quillfeather",
+          "Margaret Larkworthy",
+          "Robert Hazelgrove",
+          "Susan Hazelgrove",
+          "Catherine Quillfeather",
+          "Emily Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000106 fhkb:isAncestorOf ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "how-related-half",
+      "question": "How is Joan Quillfeather related to Ada Quillfeather?",
+      "expect": {
+        "all": [
+          "half second cousin"
+        ]
+      }
+    },
+    {
+      "id": "siblings",
+      "question": "Who are Leonard Quillfeather's siblings?",
+      "expect": {
+        "all": [
+          "Ada Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000127 fhkb:hasSibling ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "count-children",
+      "question": "How many children did Thomas Quillfeather (1841) have?",
+      "expect": {
+        "any": [
+          "4",
+          "four"
+        ]
+      }
+    },
+    {
+      "id": "ancestors",
+      "question": "Who are Brian Crumbleholme's ancestors?",
+      "expect": {
+        "all": [
+          "Stanley Crumbleholme",
+          "Gladys Fernsby",
+          "Albert Crumbleholme",
+          "Mabel Pennywhistle",
+          "George Pennywhistle",
+          "Eliza Quillfeather",
+          "Thomas Quillfeather",
+          "Hannah Brackenridge"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000139 fhkb:hasAncestor ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "surname-living",
+      "question": "Which Quillfeathers are still alive?",
+      "expect": {
+        "all": [
+          "Peter Quillfeather",
+          "Joan Quillfeather",
+          "Catherine Quillfeather",
+          "Emily Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { ?x fhkb:familyName \"Quillfeather\" ; rdfs:label ?label . FILTER NOT EXISTS { ?x fhkb:deathDate ?d } }"
+    },
+    {
+      "id": "older-than",
+      "question": "Was Florence Quillfeather older than Edith Quillfeather?",
+      "expect": {
+        "yes": true
+      }
+    },
+    {
+      "id": "nickname-wife",
+      "question": "Who is Fred's wife?",
+      "expect": {
+        "all": [
+          "Doris Wrenfield"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000119 fhkb:hasSpouse ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "grandchildren-after",
+      "question": "Which grandchildren of Arthur Quillfeather were born after 1950?",
+      "expect": {
+        "all": [
+          "Susan Hazelgrove",
+          "Catherine Quillfeather",
+          "Emily Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000115 fhkb:isGrandparentOf ?x . ?x rdfs:label ?label ; fhkb:birthYear ?y . FILTER(?y > 1950) }"
+    },
+    {
+      "id": "nieces-nephews",
+      "question": "Who are Edith Quillfeather's nieces and nephews?",
+      "expect": {
+        "all": [
+          "Ada Quillfeather",
+          "Leonard Quillfeather",
+          "Peter Quillfeather"
+        ]
+      },
+      "oracle": "SELECT ?label WHERE { person:I402100000116 fhkb:hasNieceOrNephew ?x . ?x rdfs:label ?label }"
+    },
+    {
+      "id": "marriage-year",
+      "question": "In what year did Henry Marchbank marry, and to whom?",
+      "expect": {
+        "all": [
+          "1896",
+          "Lucy Gorsewick"
+        ]
+      }
+    },
+    {
+      "id": "first-wife",
+      "question": "Who was the first wife of Thomas Quillfeather (1841)?",
+      "expect": {
+        "all": [
+          "Hannah Brackenridge"
+        ]
+      }
+    },
+    {
+      "id": "twice-removed",
+      "question": "What is the relationship between Mabel Pennywhistle and Robert Hazelgrove?",
+      "expect": {
+        "all": [
+          "first cousin twice removed"
+        ]
+      }
+    },
+    {
+      "id": "multi-hop-place",
+      "question": "Where did Albert Crumbleholme's son die?",
+      "expect": {
+        "all": [
+          "Port Ellery"
+        ]
+      }
+    },
+    {
+      "id": "children-died-abroad",
+      "question": "Did any of Thomas Quillfeather (1841)'s children die in Australia?",
+      "expect": {
+        "yes": true,
+        "all": [
+          "Florence"
+        ]
+      }
+    }
+  ]
+}

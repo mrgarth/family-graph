@@ -1,0 +1,13 @@
+---
+description: Where to write family-tree facts so an import cannot erase them
+alwaysApply: true
+---
+
+# Writing facts into the family graph
+
+- User data lives in the data folder: `user-data/` by default, or `FAMILYKG_DATA_DIR`. App files (`src/`, `ontology/`, `sample-data/`) never hold a user's family.
+- `base.ttl` is replaced by every import. Never put lasting facts there.
+- Facts the user types or pastes, and any person or relationship you add on their behalf, go through the Edit tab or `familykg.edits.apply_person_edit`, which writes `edits.ttl` (additions plus `app:Retraction` statements). Nothing else writes that file.
+- Run `.venv/bin/python -m familykg backup` before editing `edits.ttl` by hand.
+- Assert parentage, spouses, sex, names, dates and places only. Never assert siblings or ancestors; materialization derives them.
+- After editing: validate with `familykg.shapes.validate`, run `familykg materialize`, reload the API, and show the user the diff.

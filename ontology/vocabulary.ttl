@@ -1,0 +1,486 @@
+# Kinship language for the family graph.
+#
+# This is the controlled vocabulary, the taxonomy, and the thesaurus.
+# It is not the OWL class tree in fhkb.ttl. A father is a parent (skos:broader).
+# A man is a person (rdfs:subClassOf). Those are different claims.
+#
+# Routing lives in the app: properties declared in app.ttl
+# (app:walkDirection, app:walkDepth, app:traversalProperty, app:recordKind, ...).
+# skos:scopeNote is prose for a person reading the vocabulary. No code parses it.
+
+@prefix app: <https://w3id.org/family-graph/app/> .
+@prefix vocab: <https://w3id.org/family-graph/vocab/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix fhkb: <https://w3id.org/family-graph/fhkb/> .
+@prefix rel: <http://purl.org/vocab/relationship/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+vocab: a skos:ConceptScheme ;
+    dcterms:title "Kinship vocabulary" ;
+    dcterms:description "Preferred terms, broader links, and paraphrases for questions about a family." ;
+    dcterms:source "This project. Kinship terms follow the local FHKB properties, not a published thesaurus." ;
+    skos:hasTopConcept vocab:ancestor, vocab:descendant, vocab:sibling, vocab:spouse, vocab:cousin, vocab:family, vocab:familyTree, vocab:everyone, vocab:birth, vocab:death, vocab:marriage, vocab:name, vocab:related .
+
+vocab:Kinship a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "kinship" ;
+    skos:definition "A kinship is a link between people recorded as parentage, siblinghood, or marriage." ;
+    dcterms:source "This project." .
+
+vocab:ancestor a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "ancestor" ;
+    skos:altLabel "ancestors", "back from" ;
+    skos:definition "An ancestor is a person reached by following parent links upward, through any number of generations." ;
+    app:walkDirection "up" ;
+    app:walkDepth "all" ;
+    app:traversalProperty fhkb:hasAncestor ;
+    skos:scopeNote "Ancestor walks fhkb:hasAncestor, from the person back through recorded parents." ;
+    skos:broader vocab:Kinship ;
+    skos:closeMatch schema:parent ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasAncestor .
+
+vocab:parent a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "parent" ;
+    skos:altLabel "parents" ;
+    skos:definition "A parent is an ancestor one generation up, recorded as a father or a mother." ;
+    app:walkDirection "up" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasParent ;
+    skos:broader vocab:ancestor ;
+    skos:closeMatch schema:parent, rel:parentOf ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasParent .
+
+vocab:father a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "father" ;
+    skos:altLabel "dad", "daddy" ;
+    skos:definition "A father is a parent who is male." ;
+    app:walkDirection "up" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasFather ;
+    skos:broader vocab:parent ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasFather .
+
+vocab:mother a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "mother" ;
+    skos:altLabel "mom", "mum", "mama" ;
+    skos:definition "A mother is a parent who is female." ;
+    app:walkDirection "up" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasMother ;
+    skos:broader vocab:parent ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasMother .
+
+vocab:grandparent a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "grandparent" ;
+    skos:altLabel "grandparents" ;
+    skos:definition "A grandparent is an ancestor two generations up." ;
+    app:walkDirection "up" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasGrandparent ;
+    skos:broader vocab:ancestor ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasGrandparent .
+
+vocab:descendant a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "descendant" ;
+    skos:altLabel "descendants", "descended from", "down from" ;
+    skos:definition "A descendant is a person reached by following child links downward, through any number of generations." ;
+    app:walkDirection "down" ;
+    app:walkDepth "all" ;
+    app:traversalProperty fhkb:isAncestorOf ;
+    skos:scopeNote "Descendant walks fhkb:isAncestorOf, from the person down through recorded children. When several people are named, keep a person who is one of them or who has every one of them as an ancestor." ;
+    skos:broader vocab:Kinship ;
+    skos:closeMatch schema:children ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:isAncestorOf .
+
+vocab:child a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "child" ;
+    skos:altLabel "children", "kids", "kid" ;
+    skos:definition "A child is a descendant one generation down." ;
+    app:walkDirection "down" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:isParentOf ;
+    skos:broader vocab:descendant ;
+    skos:closeMatch schema:children, rel:childOf ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:isParentOf .
+
+vocab:sibling a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "sibling" ;
+    skos:altLabel "siblings" ;
+    skos:definition "A sibling is a person who shares both recorded parents, and is not the same person." ;
+    app:walkDirection "sibling" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasSibling ;
+    skos:scopeNote "A sibling is not an ancestor and not a descendant." ;
+    skos:broader vocab:Kinship ;
+    skos:related vocab:parent ;
+    skos:closeMatch schema:sibling, rel:siblingOf ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasSibling .
+
+vocab:brother a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "brother" ;
+    skos:altLabel "brothers" ;
+    skos:definition "A brother is a sibling who is male." ;
+    app:walkDirection "sibling" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasBrother ;
+    skos:broader vocab:sibling ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasBrother .
+
+vocab:sister a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "sister" ;
+    skos:altLabel "sisters" ;
+    skos:definition "A sister is a sibling who is female." ;
+    app:walkDirection "sibling" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasSister ;
+    skos:broader vocab:sibling ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasSister .
+
+vocab:uncle a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "uncle" ;
+    skos:altLabel "uncles" ;
+    skos:definition "An uncle is a brother of a parent." ;
+    app:walkDirection "none" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasUncle ;
+    skos:scopeNote "An uncle is not a sibling." ;
+    skos:broader vocab:Kinship ;
+    skos:related vocab:brother ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasUncle .
+
+vocab:aunt a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "aunt" ;
+    skos:altLabel "aunts" ;
+    skos:definition "An aunt is a sister of a parent." ;
+    app:walkDirection "none" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasAunt ;
+    skos:scopeNote "An aunt is not a sibling." ;
+    skos:broader vocab:Kinship ;
+    skos:related vocab:sister ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasAunt .
+
+vocab:cousin a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "cousin" ;
+    skos:altLabel "cousins", "first cousin", "first cousins" ;
+    skos:definition "A cousin is a child of a sibling of a parent." ;
+    app:walkDirection "none" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasFirstCousin ;
+    app:heading "First cousins" ;
+    skos:scopeNote "Cousin means a first cousin. It is not narrower than sibling." ;
+    skos:broader vocab:Kinship ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasFirstCousin .
+
+vocab:spouse a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "spouse" ;
+    skos:altLabel "spouses", "wife", "husband", "partner" ;
+    skos:definition "A spouse is a person joined by a recorded marriage." ;
+    app:walkDirection "spouse" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasSpouse ;
+    skos:broader vocab:Kinship ;
+    skos:related vocab:marriage ;
+    skos:exactMatch schema:spouse ;
+    skos:closeMatch rel:spouseOf ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasSpouse .
+
+vocab:family a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "family" ;
+    skos:definition "A family, for one person, is that person's parents, siblings, spouse, and children." ;
+    app:walkDirection "family" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasFather, fhkb:hasMother, fhkb:hasSibling, fhkb:hasSpouse, fhkb:isParentOf ;
+    skos:scopeNote "This is one person's immediate family, not the whole tree." ;
+    skos:related vocab:familyTree ;
+    dcterms:source "This project." .
+
+vocab:everyone a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "everyone" ;
+    skos:altLabel "everybody", "all people" ;
+    skos:definition "Everyone is each person recorded in this graph, including a person who is not on a parent link." ;
+    app:walkDirection "roster" ;
+    skos:scopeNote "Everyone lists each fhkb:Person, including people on no parent link." ;
+    skos:related vocab:familyTree ;
+    dcterms:source "This project." .
+
+vocab:familyTree a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "family tree" ;
+    skos:altLabel "whole family tree" ;
+    skos:definition "A family tree is the parent links among the people the question names, followed in both directions." ;
+    app:walkDirection "both" ;
+    app:walkDepth "all" ;
+    app:traversalProperty fhkb:hasParent ;
+    skos:scopeNote "A family tree means the parent walk in both directions. When the question names a surname, keep parent links whose child bears that surname." ;
+    skos:related vocab:parent ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasParent .
+
+vocab:birth a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "birth" ;
+    skos:altLabel "born", "birthplace" ;
+    skos:definition "A birth is the date, year, and place recorded for a person's birth." ;
+    app:recordKind "birth" ;
+    app:yearProperty fhkb:birthYear ;
+    app:placeProperty fhkb:birthPlace ;
+    app:dateProperty fhkb:birthDate ;
+    skos:scopeNote "A birth record is not a kinship walk." ;
+    skos:closeMatch schema:birthDate ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:birthDate .
+
+vocab:death a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "death" ;
+    skos:altLabel "died", "deathplace" ;
+    skos:definition "A death is the date, year, and place recorded for a person's death." ;
+    app:recordKind "death" ;
+    app:yearProperty fhkb:deathYear ;
+    app:placeProperty fhkb:deathPlace ;
+    app:dateProperty fhkb:deathDate ;
+    skos:scopeNote "A death record is not a kinship walk." ;
+    skos:closeMatch schema:deathDate ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:deathDate .
+
+vocab:marriage a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "marriage" ;
+    skos:altLabel "married", "wedding" ;
+    skos:definition "A marriage is a partnership recorded between two people, with its own date and year." ;
+    app:recordKind "marriage" ;
+    skos:scopeNote "Marriage year sits on the marriage, not on the person." ;
+    skos:related vocab:spouse ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:marriageYear .
+
+vocab:greatGrandparent a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "great grandparent" ;
+    skos:altLabel "great grandparents", "great-grandparent", "great-grandparents" ;
+    skos:definition "A great grandparent is an ancestor three generations up." ;
+    app:walkDirection "up" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasGreatGrandparent ;
+    app:heading "Great grandparents" ;
+    skos:broader vocab:ancestor ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasGreatGrandparent .
+
+vocab:grandfather a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "grandfather" ;
+    skos:altLabel "grandpa", "grandad" ;
+    skos:definition "A grandfather is a grandparent who is male." ;
+    app:walkDirection "up" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasGrandfather ;
+    skos:broader vocab:grandparent ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasGrandfather .
+
+vocab:grandmother a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "grandmother" ;
+    skos:altLabel "grandma", "granny" ;
+    skos:definition "A grandmother is a grandparent who is female." ;
+    app:walkDirection "up" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasGrandmother ;
+    skos:broader vocab:grandparent ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasGrandmother .
+
+vocab:halfSibling a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "half sibling" ;
+    skos:altLabel "half siblings", "half-sibling", "half-siblings" ;
+    skos:definition "A half sibling is a person who shares exactly one recorded parent." ;
+    app:walkDirection "sibling" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasHalfSibling ;
+    app:heading "Half siblings" ;
+    skos:broader vocab:Kinship ;
+    skos:related vocab:sibling ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasHalfSibling .
+
+vocab:halfBrother a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "half brother" ;
+    skos:altLabel "half brothers", "half-brother", "half-brothers" ;
+    skos:definition "A half brother is a half sibling who is male." ;
+    app:walkDirection "sibling" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasHalfBrother ;
+    app:heading "Half brothers" ;
+    skos:broader vocab:halfSibling ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasHalfBrother .
+
+vocab:halfSister a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "half sister" ;
+    skos:altLabel "half sisters", "half-sister", "half-sisters" ;
+    skos:definition "A half sister is a half sibling who is female." ;
+    app:walkDirection "sibling" ;
+    app:walkDepth "one" ;
+    app:traversalProperty fhkb:hasHalfSister ;
+    app:heading "Half sisters" ;
+    skos:broader vocab:halfSibling ;
+    dcterms:source "This project." ;
+    rdfs:seeAlso fhkb:hasHalfSister .
+
+vocab:related a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "related" ;
+    skos:altLabel "relationship", "relation" ;
+    skos:definition "Related asks how two named people are connected, by every kinship recorded between them." ;
+    app:walkDirection "pair" ;
+    skos:scopeNote "It needs exactly two people. How is A related to B uses this concept with both people." ;
+    skos:broader vocab:Kinship ;
+    dcterms:source "This project." .
+
+vocab:name a skos:Concept ;
+    skos:inScheme vocab: ;
+    skos:prefLabel "name" ;
+    skos:altLabel "surname", "family name", "named", "called" ;
+    skos:definition "A name is a given name, a family name, or a recorded variant of a family name." ;
+    app:nameProperty fhkb:familyName, fhkb:surnameVariant, fhkb:givenName ;
+    app:surnameProperty fhkb:familyName ;
+    skos:scopeNote "A name filter matches a whole name, ignoring case. It does not walk any kinship link." ;
+    dcterms:source "This project." .
+
+# Words that belong to how a question is phrased and are never a person's name.
+# Kinship words are not listed here: every word of a vocabulary label is already excluded.
+
+vocab:questionWords a skos:ConceptScheme ;
+    dcterms:title "Question words" ;
+    dcterms:description "Words that frame a question. They are never matched as a person's name." ;
+    app:stopWord "show", "who", "the", "related" .
+
+# Given-name clusters. These are terms, not people. skos:altLabel stays on the concept.
+# A person's own nickname, when a source states one, is schema:alternateName on that person.
+
+vocab:givenNames a skos:ConceptScheme ;
+    dcterms:title "Given-name equivalents" ;
+    dcterms:description "Preferred given names and the short forms treated as the same name." ;
+    dcterms:source "This project." .
+
+vocab:nameElizabeth a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Elizabeth" ;
+    skos:altLabel "Lizzie", "Liz", "Eliza", "Bessie", "Elsie" ;
+    skos:definition "Elizabeth is a given name. Lizzie, Liz, Eliza, Bessie, and Elsie are the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameWilliam a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "William" ;
+    skos:altLabel "Wm", "Bill", "Willie" ;
+    skos:definition "William is a given name. Wm, Bill, and Willie are the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameElspeth a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Elspeth" ;
+    skos:altLabel "Elspat", "Elspet" ;
+    skos:definition "Elspeth is a given name. Elspat and Elspet are the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameCatherine a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Catherine" ;
+    skos:altLabel "Katherine", "Katharine", "Cathy", "Kate" ;
+    skos:definition "Catherine is a given name. Katherine, Katharine, Cathy, and Kate are the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameMargaret a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Margaret" ;
+    skos:altLabel "Maggie", "Peggy" ;
+    skos:definition "Margaret is a given name. Maggie and Peggy are the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameRobert a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Robert" ;
+    skos:altLabel "Bob", "Rob" ;
+    skos:definition "Robert is a given name. Bob and Rob are the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameJames a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "James" ;
+    skos:altLabel "Jim" ;
+    skos:definition "James is a given name. Jim is the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameIsabel a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Isabel" ;
+    skos:altLabel "Isobel", "Isabelle", "Bella" ;
+    skos:definition "Isabel is a given name. Isobel, Isabelle, and Bella are the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameWinnifred a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Winnifred" ;
+    skos:altLabel "Winifred", "Winnie" ;
+    skos:definition "Winnifred is a given name. Winifred and Winnie are the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameAlexander a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Alexander" ;
+    skos:altLabel "Alex" ;
+    skos:definition "Alexander is a given name. Alex is the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:nameJanice a skos:Concept ;
+    skos:inScheme vocab:givenNames ;
+    skos:prefLabel "Janice" ;
+    skos:altLabel "Jan" ;
+    skos:definition "Janice is a given name. Jan is the same name in this vocabulary." ;
+    dcterms:source "This project." .
+
+vocab:ancestor skos:narrower vocab:parent, vocab:grandparent, vocab:greatGrandparent .
+vocab:grandparent skos:narrower vocab:grandfather, vocab:grandmother .
+vocab:halfSibling skos:narrower vocab:halfBrother, vocab:halfSister .
+vocab:parent skos:narrower vocab:father, vocab:mother .
+vocab:descendant skos:narrower vocab:child .
+vocab:sibling skos:narrower vocab:brother, vocab:sister .

@@ -1,0 +1,12 @@
+# Q: How is John Example related to Mary Sample?
+# app:kinship(?a, ?b) names what ?a is to ?b by counting generations to the
+# closest shared ancestor; it adds "spouse" when they married.
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX app: <https://w3id.org/family-graph/app/>
+SELECT ?aLabel ?bLabel ?aToB ?bToA WHERE {
+  VALUES (?a ?b) { (<https://w3id.org/family-graph/id/EXAMPLE-JOHN> <https://w3id.org/family-graph/id/EXAMPLE-MARY>) }
+  ?a rdfs:label ?aLabel . ?b rdfs:label ?bLabel .
+  BIND(app:kinship(?a, ?b) AS ?aToB)
+  BIND(app:kinship(?b, ?a) AS ?bToA)
+}
+LIMIT 1

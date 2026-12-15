@@ -1,0 +1,74 @@
+# Application vocabulary: how the ask pipeline uses a concept.
+#
+# vocabulary.ttl says what kinship words mean. This file declares the few extra
+# properties that tell the query compiler what to do with a concept, so that
+# routing lives in the graph and not in string patterns or Python tables.
+#
+# A concept names the people the question is about by walking from them
+# (walkDirection, walkDepth, traversalProperty), or it names a record to read
+# (recordKind and the properties that hold it).
+
+@prefix app: <https://w3id.org/family-graph/app/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://w3id.org/family-graph/app/> a owl:Ontology ;
+    dcterms:title "Family graph application vocabulary" ;
+    dcterms:description "Annotation properties that route a vocabulary concept to a query shape." ;
+    dcterms:source "This project." .
+
+app:walkDirection a owl:DatatypeProperty ;
+    rdfs:label "walk direction" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "One of up, down, both, spouse, sibling, family, roster, pair, none. Which way a question about this concept moves from the people it names." .
+
+app:walkDepth a owl:DatatypeProperty ;
+    rdfs:label "walk depth" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "One of one or all. One step along the traversal property, or every step. Absent when there is no walk." .
+
+app:traversalProperty a owl:ObjectProperty ;
+    rdfs:label "traversal property" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "An fhkb: property the query follows from the named person. May repeat." .
+
+app:recordKind a owl:DatatypeProperty ;
+    rdfs:label "record kind" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "One of birth, death, marriage. The concept reads a recorded event, not a kinship link." .
+
+app:yearProperty a owl:ObjectProperty ;
+    rdfs:label "year property" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "The fhkb: property that holds the year of this record." .
+
+app:placeProperty a owl:ObjectProperty ;
+    rdfs:label "place property" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "The fhkb: property that holds the place of this record." .
+
+app:dateProperty a owl:ObjectProperty ;
+    rdfs:label "date property" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "The fhkb: property that holds the date of this record." .
+
+app:nameProperty a owl:ObjectProperty ;
+    rdfs:label "name property" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "An fhkb: property a name filter may match. May repeat." .
+
+app:surnameProperty a owl:ObjectProperty ;
+    rdfs:label "surname property" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "The fhkb: property that holds a family name, used to narrow a family tree." .
+
+app:stopWord a owl:DatatypeProperty ;
+    rdfs:label "stop word" ;
+    rdfs:comment "A word that is part of how a question is phrased and is never a person's name. Attached to the question-words scheme." .
+
+app:heading a owl:DatatypeProperty ;
+    rdfs:label "heading" ;
+    rdfs:domain skos:Concept ;
+    rdfs:comment "The heading shown above a list of results for this concept, when it differs from the preferred label." .

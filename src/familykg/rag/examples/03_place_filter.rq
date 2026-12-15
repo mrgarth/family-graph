@@ -1,0 +1,13 @@
+# Q: Who was born in Ontario before 1900?
+PREFIX fhkb: <https://w3id.org/family-graph/fhkb/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?person ?label ?birthYear ?birthPlace WHERE {
+  ?person a fhkb:Person ;
+          rdfs:label ?label ;
+          fhkb:birthPlace ?birthPlace .
+  FILTER(CONTAINS(LCASE(STR(?birthPlace)), "ontario"))
+  OPTIONAL { ?person fhkb:birthYear ?birthYear }
+  FILTER(!BOUND(?birthYear) || ?birthYear < 1900)
+}
+ORDER BY ?birthYear
+LIMIT 200

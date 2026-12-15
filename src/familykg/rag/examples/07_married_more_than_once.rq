@@ -1,0 +1,12 @@
+# Q: Who married more than once?
+# Each marriage is a fhkb:Marriage node with two fhkb:hasPartner links.
+PREFIX fhkb: <https://w3id.org/family-graph/fhkb/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?person ?label (COUNT(DISTINCT ?marriage) AS ?marriages) WHERE {
+  ?marriage a fhkb:Marriage ; fhkb:hasPartner ?person .
+  ?person rdfs:label ?label .
+}
+GROUP BY ?person ?label
+HAVING (COUNT(DISTINCT ?marriage) > 1)
+ORDER BY ?label
+LIMIT 200

@@ -1,0 +1,38 @@
+---
+description: RDF-first: use SPARQL, SHACL, OWL and rdflib features before writing Python that walks a graph
+alwaysApply: true
+---
+
+# RDF first, Python last
+
+This repo's data is RDF. Agents default to looping over triples in Python because that is the common pattern in training data. Here it produced brittle code: a hand-written SHACL checker, a hand-written property-chain evaluator, BFS over parent links, f-string SPARQL, and structured data hidden in prose that was then regexed back out.
+
+## Decision ladder
+
+Stop at the first rung that works.
+
+1. **Data.** Add a typed property, a class, or a SKOS concept. Do not encode structure in a string.
+2. **RDFS/OWL axiom.** `subPropertyOf`, `inverseOf`, `SymmetricProperty`, `TransitiveProperty`, `propertyChainAxiom`, `domain`, `range`. Then run the reasoner.
+3. **SHACL shape** in `ontology/profile.ttl`, checked with `pyshacl`. Never hand-code a validator.
+4. **SPARQL.** `CONSTRUCT` for derived facts, property paths (`fhkb:hasParent+`, `a|b`, `^p`) for traversal, `VALUES`, `GROUP BY`/`COUNT`, `FILTER NOT EXISTS`, and `ASK` for assertions.
+5. **A library.** `owlrl`, `pyshacl`, `rdflib.plugins.sparql`.
+6. **Python.** Only for I/O, the API, the natural-language front end, and things RDF cannot express.
+
+## Before writing Python that loops over a Graph
+
+State in the reply or in a code comment which rung above you tried and why it failed. If you cannot say why, use that rung.
+
+## Never
+
+- Walk or traverse a graph with `deque`, recursion, or nested `for` loops over `graph.triples()`. Use a property path.
+- Write your own validator, reasoner, or property-chain evaluator.
+- Build SPARQL by interpolating IRIs or values into f-strings. Use `prepareQuery(..., initNs=...)` with `initBindings=`.
+- Classify or sanitise SPARQL with regex. Use `rdflib.plugins.sparql.parser.parseQuery`.
+- Put machine-read settings in `rdfs:comment`, `skos:definition`, or `skos:scopeNote` text. Use a real property.
+- Add a Python dictionary of terms that the vocabulary graph could hold.
+
+## Before you start
+
+Read `.cursor/skills/rdf-first/SKILL.md`. It has working recipes checked against this repo's data, the tool inventory, and a log of Python that is deliberate. Do not remove an entry from that log without re-running its test.
+
+Add a recipe or a log entry whenever you find a better RDF-native way, or a real reason Python was needed.

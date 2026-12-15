@@ -1,0 +1,377 @@
+# Simplified local Family History Knowledge Base.
+#
+# The published FHKB (Stevens et al.) is OWL 2 DL and treats siblinghood as
+# symmetric and transitive, which makes a person their own sibling and then
+# their own cousin. This file keeps the FHKB idea — assert parentage and sex,
+# infer the rest — and stays inside the OWL 2 RL profile that `reasonable`
+# materializes: inverses, subproperty hierarchy, transitivity, symmetry, and
+# domain/range.
+#
+# Property chains (grandparent, uncle, aunt, first cousin) are declared here.
+# `reasonable` 0.4 does not apply owl:propertyChainAxiom, so the materializer
+# reads these lists and asserts the conclusions, then lets `reasonable` finish
+# inverses and the ancestor hierarchy.
+#
+# Sibling and half-sibling are not OWL axioms. The materializer asserts them
+# only for two different people. Full siblings share the same two recorded
+# parents. Exactly one shared parent is a half sibling. hasSibling is
+# symmetric and is not transitive, so the reflexivity trap stays closed.
+#
+# Kinship words live in vocabulary.ttl. That concept tree (a father is a
+# parent) is not this class tree (a man is a person). The properties below
+# point at the concepts with rdfs:seeAlso and do not restate the paraphrases.
+
+@prefix fhkb: <https://w3id.org/family-graph/fhkb/> .
+@prefix vocab: <https://w3id.org/family-graph/vocab/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/family-graph/fhkb/> a owl:Ontology ;
+    rdfs:label "Family history knowledge base" ;
+    rdfs:comment "Local simplification of the Family History Knowledge Base, materialized with rdflib and reasonable." .
+
+fhkb:Person a owl:Class ;
+    rdfs:label "person" .
+fhkb:Man a owl:Class ;
+    rdfs:label "man" ;
+    rdfs:subClassOf fhkb:Person ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            fhkb:Person
+            [
+                a owl:Restriction ;
+                owl:onProperty fhkb:hasSex ;
+                owl:hasValue fhkb:male
+            ]
+        )
+    ] ;
+    owl:disjointWith fhkb:Woman .
+fhkb:Woman a owl:Class ;
+    rdfs:label "woman" ;
+    rdfs:subClassOf fhkb:Person ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            fhkb:Person
+            [
+                a owl:Restriction ;
+                owl:onProperty fhkb:hasSex ;
+                owl:hasValue fhkb:female
+            ]
+        )
+    ] .
+
+fhkb:Sex a owl:Class ;
+    rdfs:label "sex" ;
+    owl:disjointWith fhkb:Person, fhkb:Partnership .
+fhkb:male a fhkb:Sex, owl:NamedIndividual ;
+    rdfs:label "male" .
+fhkb:female a fhkb:Sex, owl:NamedIndividual ;
+    rdfs:label "female" .
+
+fhkb:Partnership a owl:Class ;
+    rdfs:label "partnership" ;
+    owl:disjointWith fhkb:Person .
+fhkb:Marriage a owl:Class ;
+    rdfs:label "marriage" ;
+    rdfs:subClassOf fhkb:Partnership .
+
+# Data properties. Dates are kept as recorded. A year is added only when one
+# can be read out of that string.
+
+fhkb:gedcomId a owl:DatatypeProperty ; rdfs:label "GEDCOM id" .
+fhkb:gedcomName a owl:DatatypeProperty ; rdfs:label "GEDCOM name" .
+fhkb:givenName a owl:DatatypeProperty ; rdfs:label "given name" ;
+    rdfs:comment "Given (first and middle) names. Nicknames are schema:alternateName." .
+fhkb:familyName a owl:DatatypeProperty ; rdfs:label "family name" .
+fhkb:nameSuffix a owl:DatatypeProperty ; rdfs:label "name suffix" .
+fhkb:surnameVariant a owl:DatatypeProperty ; rdfs:label "surname variant" .
+fhkb:birthDate a owl:DatatypeProperty ; rdfs:label "birth date" ;
+    rdfs:comment "The birth date as recorded, a string such as \"12 Mar 1841\", \"ABT 1850\" or \"1890\". Compare years with fhkb:birthYear." .
+fhkb:birthYear a owl:DatatypeProperty ; rdfs:label "birth year" ; rdfs:range xsd:integer ;
+    rdfs:comment "Four-digit year read from fhkb:birthDate, as xsd:integer. A person with no fhkb:deathDate or fhkb:deathYear is presumed living." .
+fhkb:birthPlace a owl:DatatypeProperty ; rdfs:label "birth place" ;
+    rdfs:comment "The birth place as recorded, usually \"Town, Region, Country\". Match a town with CONTAINS(LCASE(?place), \"town\")." .
+fhkb:deathDate a owl:DatatypeProperty ; rdfs:label "death date" .
+fhkb:deathYear a owl:DatatypeProperty ; rdfs:label "death year" ; rdfs:range xsd:integer .
+fhkb:deathPlace a owl:DatatypeProperty ; rdfs:label "death place" ;
+    rdfs:comment "The death place as recorded, usually \"Town, Region, Country\"." .
+fhkb:marriageDate a owl:DatatypeProperty ; rdfs:label "marriage date" .
+fhkb:marriageYear a owl:DatatypeProperty ; rdfs:label "marriage year" ; rdfs:range xsd:integer .
+fhkb:marriagePlace a owl:DatatypeProperty ; rdfs:label "marriage place" ; rdfs:domain fhkb:Partnership .
+
+# Provenance for a fact accepted from a reviewed source. The materializer does
+# not use this to infer kinship.
+fhkb:assertedFrom a owl:DatatypeProperty ;
+    rdfs:label "asserted from" ;
+    rdfs:comment "Document, page, and quote for a fact accepted from a reviewed source." ;
+    rdfs:domain fhkb:Person .
+
+fhkb:hasSex a owl:ObjectProperty ;
+    rdfs:label "sex" ;
+    rdfs:comment "?person fhkb:hasSex fhkb:male or fhkb:female. Men are also typed fhkb:Man, women fhkb:Woman." ;
+    rdfs:domain fhkb:Person ;
+    rdfs:range fhkb:Sex .
+
+# Parentage. Only hasFather and hasMother are written by the importer.
+
+fhkb:hasFather a owl:ObjectProperty ;
+    rdfs:label "father" ;
+    rdfs:comment "From a child to their father: ?child fhkb:hasFather ?father. Asserted base fact." ;
+    rdfs:domain fhkb:Person ;
+    rdfs:range fhkb:Man ;
+    rdfs:subPropertyOf fhkb:hasParent ;
+    owl:inverseOf fhkb:isFatherOf .
+fhkb:isFatherOf a owl:ObjectProperty ;
+    rdfs:label "father of" ;
+    rdfs:subPropertyOf fhkb:isParentOf .
+
+fhkb:hasMother a owl:ObjectProperty ;
+    rdfs:label "mother" ;
+    rdfs:comment "From a child to their mother: ?child fhkb:hasMother ?mother. Asserted base fact." ;
+    rdfs:domain fhkb:Person ;
+    rdfs:range fhkb:Woman ;
+    rdfs:subPropertyOf fhkb:hasParent ;
+    owl:inverseOf fhkb:isMotherOf .
+fhkb:isMotherOf a owl:ObjectProperty ;
+    rdfs:label "mother of" ;
+    rdfs:subPropertyOf fhkb:isParentOf .
+
+fhkb:hasParent a owl:ObjectProperty ;
+    rdfs:label "parent" ;
+    rdfs:comment "From a child to either parent: ?child fhkb:hasParent ?parent. Inferred from hasFather and hasMother. The inverse, ?parent fhkb:isParentOf ?child, gives children." ;
+    rdfs:domain fhkb:Person ;
+    rdfs:range fhkb:Person ;
+    rdfs:subPropertyOf fhkb:hasAncestor ;
+    owl:inverseOf fhkb:isParentOf .
+fhkb:isParentOf a owl:ObjectProperty ;
+    rdfs:label "parent of" ;
+    rdfs:comment "From a parent to a child: ?parent fhkb:isParentOf ?child." ;
+    rdfs:subPropertyOf fhkb:isAncestorOf .
+
+fhkb:hasAncestor a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:label "ancestor" ;
+    rdfs:comment "From a person to every ancestor, any number of generations up: ?person fhkb:hasAncestor ?ancestor. Materialized, so no property path is needed." ;
+    rdfs:domain fhkb:Person ;
+    rdfs:range fhkb:Person ;
+    owl:inverseOf fhkb:isAncestorOf .
+fhkb:isAncestorOf a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:label "ancestor of" ;
+    rdfs:comment "From an ancestor to every descendant: ?ancestor fhkb:isAncestorOf ?descendant." .
+
+fhkb:hasGrandparent a owl:ObjectProperty ;
+    rdfs:label "grandparent" ;
+    rdfs:comment "?person fhkb:hasGrandparent ?g. The inverse ?g fhkb:isGrandparentOf ?person gives grandchildren." ;
+    rdfs:subPropertyOf fhkb:hasAncestor ;
+    owl:inverseOf fhkb:isGrandparentOf ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasParent ) .
+fhkb:isGrandparentOf a owl:ObjectProperty ;
+    rdfs:label "grandparent of" ;
+    rdfs:subPropertyOf fhkb:isAncestorOf .
+
+fhkb:hasGrandfather a owl:ObjectProperty ;
+    rdfs:label "grandfather" ;
+    rdfs:subPropertyOf fhkb:hasGrandparent ;
+    owl:inverseOf fhkb:isGrandfatherOf ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasFather ) .
+fhkb:isGrandfatherOf a owl:ObjectProperty ;
+    rdfs:label "grandfather of" ;
+    rdfs:subPropertyOf fhkb:isGrandparentOf .
+
+fhkb:hasGrandmother a owl:ObjectProperty ;
+    rdfs:label "grandmother" ;
+    rdfs:subPropertyOf fhkb:hasGrandparent ;
+    owl:inverseOf fhkb:isGrandmotherOf ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasMother ) .
+fhkb:isGrandmotherOf a owl:ObjectProperty ;
+    rdfs:label "grandmother of" ;
+    rdfs:subPropertyOf fhkb:isGrandparentOf .
+
+fhkb:hasGreatGrandparent a owl:ObjectProperty ;
+    rdfs:label "great-grandparent" ;
+    rdfs:subPropertyOf fhkb:hasAncestor ;
+    owl:inverseOf fhkb:isGreatGrandparentOf ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasParent fhkb:hasParent ) .
+fhkb:isGreatGrandparentOf a owl:ObjectProperty ;
+    rdfs:label "great-grandparent of" ;
+    rdfs:subPropertyOf fhkb:isAncestorOf .
+
+# Guarded kinship. The materializer writes hasSibling / hasBrother / hasSister
+# and the half-sibling properties. Chains below consume those triples.
+
+fhkb:hasSibling a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "sibling" ;
+    rdfs:domain fhkb:Person ;
+    rdfs:range fhkb:Person ;
+    rdfs:comment "Full sibling: the same two recorded parents, and not the same person. Asserted by the materializer, not by an OWL chain." ;
+    owl:inverseOf fhkb:isSiblingOf .
+fhkb:isSiblingOf a owl:ObjectProperty ;
+    rdfs:label "sibling of" .
+
+fhkb:hasBrother a owl:ObjectProperty ;
+    rdfs:label "brother" ;
+    rdfs:subPropertyOf fhkb:hasSibling ;
+    owl:inverseOf fhkb:isBrotherOf .
+fhkb:isBrotherOf a owl:ObjectProperty ;
+    rdfs:label "brother of" ;
+    rdfs:subPropertyOf fhkb:isSiblingOf .
+
+fhkb:hasSister a owl:ObjectProperty ;
+    rdfs:label "sister" ;
+    rdfs:subPropertyOf fhkb:hasSibling ;
+    owl:inverseOf fhkb:isSisterOf .
+fhkb:isSisterOf a owl:ObjectProperty ;
+    rdfs:label "sister of" ;
+    rdfs:subPropertyOf fhkb:isSiblingOf .
+
+fhkb:hasHalfSibling a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "half-sibling" ;
+    rdfs:comment "Exactly one shared recorded parent, and not the same person. Not a subproperty of hasSibling: half-siblings are never in hasSibling." ;
+    owl:inverseOf fhkb:isHalfSiblingOf .
+fhkb:isHalfSiblingOf a owl:ObjectProperty ;
+    rdfs:label "half-sibling of" .
+
+fhkb:hasHalfBrother a owl:ObjectProperty ;
+    rdfs:label "half-brother" ;
+    rdfs:subPropertyOf fhkb:hasHalfSibling ;
+    owl:inverseOf fhkb:isHalfBrotherOf .
+fhkb:isHalfBrotherOf a owl:ObjectProperty ;
+    rdfs:label "half-brother of" ;
+    rdfs:subPropertyOf fhkb:isHalfSiblingOf .
+
+fhkb:hasHalfSister a owl:ObjectProperty ;
+    rdfs:label "half-sister" ;
+    rdfs:subPropertyOf fhkb:hasHalfSibling ;
+    owl:inverseOf fhkb:isHalfSisterOf .
+fhkb:isHalfSisterOf a owl:ObjectProperty ;
+    rdfs:label "half-sister of" ;
+    rdfs:subPropertyOf fhkb:isHalfSiblingOf .
+
+fhkb:hasUncle a owl:ObjectProperty ;
+    rdfs:label "uncle" ;
+    rdfs:comment "?person fhkb:hasUncle ?u: ?u is a full brother of ?person's parent. Uncles by marriage are not included." ;
+    owl:inverseOf fhkb:isUncleOf ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasBrother ) .
+fhkb:isUncleOf a owl:ObjectProperty ;
+    rdfs:label "uncle of" .
+
+fhkb:hasAunt a owl:ObjectProperty ;
+    rdfs:label "aunt" ;
+    rdfs:comment "?person fhkb:hasAunt ?a: ?a is a full sister of ?person's parent. Aunts by marriage are not included." ;
+    owl:inverseOf fhkb:isAuntOf ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasSister ) .
+fhkb:isAuntOf a owl:ObjectProperty ;
+    rdfs:label "aunt of" .
+
+fhkb:hasFirstCousin a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "first cousin" ;
+    rdfs:comment "?person fhkb:hasFirstCousin ?c: ?c is a child of a full sibling of ?person's parent. Half first cousins are not included; use app:isKin." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:inverseOf fhkb:isFirstCousinOf ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasSibling fhkb:isParentOf ) .
+fhkb:isFirstCousinOf a owl:ObjectProperty ;
+    rdfs:label "first cousin of" .
+
+fhkb:hasSpouse a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "spouse" ;
+    rdfs:comment "Between two people who married. Symmetric and materialized both ways. Each marriage is also a fhkb:Marriage node with two fhkb:hasPartner links and optional marriageDate, marriageYear, marriagePlace; count those nodes to find people who married more than once." ;
+    rdfs:domain fhkb:Person ;
+    rdfs:range fhkb:Person .
+
+fhkb:hasPartner a owl:ObjectProperty ;
+    rdfs:label "partner" ;
+    rdfs:comment "From a fhkb:Marriage node to each of its two partners: ?marriage fhkb:hasPartner ?person." ;
+    rdfs:domain fhkb:Partnership ;
+    rdfs:range fhkb:Person .
+
+# Wider kinship (added for question answering). Each is a property chain the
+# materializer applies, so generated SPARQL can name the relationship directly.
+# Chains through hasSibling cover full siblings only; half-relations are named
+# by the app:kinship function instead.
+
+fhkb:hasNieceOrNephew a owl:ObjectProperty ;
+    rdfs:label "niece or nephew" ;
+    rdfs:comment "?person fhkb:hasNieceOrNephew ?n: ?n is a child of ?person's full sibling. Filter on ?n's fhkb:hasSex for niece or nephew." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:inverseOf fhkb:hasAuntOrUncle ;
+    owl:propertyChainAxiom ( fhkb:hasSibling fhkb:isParentOf ) .
+fhkb:hasAuntOrUncle a owl:ObjectProperty ;
+    rdfs:label "aunt or uncle" ;
+    rdfs:comment "?person fhkb:hasAuntOrUncle ?a: ?a is a full sibling of ?person's parent." ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasSibling ) .
+
+fhkb:hasGreatAuntOrUncle a owl:ObjectProperty ;
+    rdfs:label "great-aunt or great-uncle" ;
+    rdfs:comment "?person fhkb:hasGreatAuntOrUncle ?g: ?g is a full sibling of ?person's grandparent." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:inverseOf fhkb:hasGrandNieceOrNephew ;
+    owl:propertyChainAxiom ( fhkb:hasGrandparent fhkb:hasSibling ) .
+fhkb:hasGrandNieceOrNephew a owl:ObjectProperty ;
+    rdfs:label "grandniece or grandnephew" ;
+    rdfs:comment "?person fhkb:hasGrandNieceOrNephew ?g: ?g is a grandchild of ?person's full sibling." .
+
+fhkb:hasSecondCousin a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "second cousin" ;
+    rdfs:comment "?person fhkb:hasSecondCousin ?c: ?c is a child of a first cousin of ?person's parent (they share great-grandparents)." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasFirstCousin fhkb:isParentOf ) .
+
+fhkb:hasThirdCousin a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "third cousin" ;
+    rdfs:comment "?person fhkb:hasThirdCousin ?c: ?c is a child of a second cousin of ?person's parent (they share great-great-grandparents)." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasSecondCousin fhkb:isParentOf ) .
+
+fhkb:hasFirstCousinOnceRemoved a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "first cousin once removed" ;
+    rdfs:comment "Either a first cousin's child or a parent's first cousin. Symmetric." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:propertyChainAxiom ( fhkb:hasFirstCousin fhkb:isParentOf ) ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasFirstCousin ) .
+
+fhkb:hasSecondCousinOnceRemoved a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "second cousin once removed" ;
+    rdfs:comment "Either a second cousin's child or a parent's second cousin. Symmetric." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:propertyChainAxiom ( fhkb:hasSecondCousin fhkb:isParentOf ) ;
+    owl:propertyChainAxiom ( fhkb:hasParent fhkb:hasSecondCousin ) .
+
+fhkb:hasParentInLaw a owl:ObjectProperty ;
+    rdfs:label "parent-in-law" ;
+    rdfs:comment "?person fhkb:hasParentInLaw ?p: ?p is a parent of ?person's spouse." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:inverseOf fhkb:hasChildInLaw ;
+    owl:propertyChainAxiom ( fhkb:hasSpouse fhkb:hasParent ) .
+fhkb:hasChildInLaw a owl:ObjectProperty ;
+    rdfs:label "child-in-law" ;
+    rdfs:comment "?person fhkb:hasChildInLaw ?c: ?c is the spouse of ?person's child." .
+
+fhkb:hasSiblingInLaw a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "sibling-in-law" ;
+    rdfs:comment "A spouse's full sibling, or a full sibling's spouse." ;
+    rdfs:domain fhkb:Person ; rdfs:range fhkb:Person ;
+    owl:propertyChainAxiom ( fhkb:hasSpouse fhkb:hasSibling ) ;
+    owl:propertyChainAxiom ( fhkb:hasSibling fhkb:hasSpouse ) .
+
+# The vocabulary holds the paraphrases. These links are the only addition.
+
+fhkb:hasFather rdfs:seeAlso vocab:father .
+fhkb:hasMother rdfs:seeAlso vocab:mother .
+fhkb:hasParent rdfs:seeAlso vocab:parent .
+fhkb:isParentOf rdfs:seeAlso vocab:child .
+fhkb:hasAncestor rdfs:seeAlso vocab:ancestor .
+fhkb:isAncestorOf rdfs:seeAlso vocab:descendant .
+fhkb:hasSibling rdfs:seeAlso vocab:sibling .
+fhkb:hasBrother rdfs:seeAlso vocab:brother .
+fhkb:hasSister rdfs:seeAlso vocab:sister .
+fhkb:hasUncle rdfs:seeAlso vocab:uncle .
+fhkb:hasAunt rdfs:seeAlso vocab:aunt .
+fhkb:hasFirstCousin rdfs:seeAlso vocab:cousin .
+fhkb:hasSpouse rdfs:seeAlso vocab:spouse .
+fhkb:birthDate rdfs:seeAlso vocab:birth .
+fhkb:deathDate rdfs:seeAlso vocab:death .
+fhkb:marriageYear rdfs:seeAlso vocab:marriage .
+fhkb:givenName rdfs:seeAlso vocab:givenNames .

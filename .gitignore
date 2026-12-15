@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+/dist/
+/build/
+
+# Web
+web/node_modules/
+web/.next/
+web/out/
+
+# One user's family data. Never commit it to the public repo.
+user-data/
+
+# Model settings: holds an API key.
+.env
+.env.*
+!.env.example
+
+# Per-folder runtime files, wherever a data folder lives (private/family-data too).
+backups/
+ask-log.jsonl
+last-import.*
+
+# Local
+.DS_Store
+.cache/
+*.log
+run-api.sh
