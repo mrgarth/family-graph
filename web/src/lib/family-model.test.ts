@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  ancestorsWalk,
   applyBranch,
   childrenWalk,
   computeVisibility,
   descendantsWalk,
   everyoneOf,
-  matrilineOf,
-  patrilineOf,
+  parentsWalk,
   toGraphLinksModel,
   type RawFamilyData,
-} from "./family-model";
+} from "./family-model.ts";
 
 /**
  *   gf ── gm ── maternalAunt (gm's sister)
@@ -62,69 +62,56 @@ describe("family-model visibility", () => {
     assert.deepEqual(shownOf(everyoneOf(index)), everyoneOf(index));
   });
 
-  it("walks the father line and those wives, not uncles or the wife's siblings", () => {
+  it("one dot above a card is the two parents only", () => {
     const { index } = model();
-    assert.deepEqual([...patrilineOf(index, "person")].sort(), ["father", "gf", "gm", "mother"].sort());
-    assert.equal(patrilineOf(index, "person").has("uncle"), false);
-    assert.equal(patrilineOf(index, "person").has("maternalAunt"), false);
+    assert.deepEqual([...parentsWalk(index, "person")].sort(), ["father", "mother"]);
+    const visible = new Set(["person"]);
+    applyBranch(visible, index, "person", "parents");
+    assert.deepEqual([...shownOf(visible)].sort(), ["father", "mother", "person"]);
+    applyBranch(visible, index, "person", "parents");
+    assert.deepEqual([...shownOf(visible)], ["person"]);
   });
 
-  it("starts from isolate, then female-line adds the mother-walk and those spouses, not uncles", () => {
+  it("two dots above a card are every direct ancestor, no siblings or collaterals", () => {
     const { index } = model();
+    assert.deepEqual(
+      [...ancestorsWalk(index, "person")].sort(),
+      ["father", "gf", "gm", "maternalGgm", "maternalGm", "mother"].sort(),
+    );
     const visible = new Set(["person"]);
-    applyBranch(visible, index, "person", "matrilineal");
+    applyBranch(visible, index, "person", "ancestors");
     const shown = shownOf(visible);
-    assert.equal(shown.has("person"), true);
-    assert.equal(shown.has("mother"), true);
-    assert.equal(shown.has("father"), true);
-    assert.equal(shown.has("maternalGm"), true);
-    assert.equal(shown.has("maternalGf"), true);
+    // The maternal grandfather is the grandmother's spouse, not a recorded parent of the mother.
+    const notAncestors = ["uncle", "maternalAunt", "maternalGf", "maternalGfSib", "fullSib", "halfSib", "spouse", "maternalGgf"];
+    for (const other of notAncestors) assert.equal(shown.has(other), false, other);
     assert.equal(shown.has("maternalGgm"), true);
-    assert.equal(shown.has("maternalGgf"), true);
-    assert.equal(shown.has("uncle"), false);
-    assert.equal(shown.has("gf"), false);
-    assert.equal(shown.has("gm"), false);
-    assert.equal(shown.has("fullSib"), false);
   });
 
-  it("then father female-line adds the father's mother-walk; maternal people stay", () => {
+  it("ancestors toggle off when both parents are already shown", () => {
     const { index } = model();
     const visible = new Set(["person"]);
-    applyBranch(visible, index, "person", "matrilineal");
-    applyBranch(visible, index, "father", "matrilineal");
-    const shown = shownOf(visible);
-    assert.equal(shown.has("gm"), true);
-    assert.equal(shown.has("gf"), true);
-    assert.equal(shown.has("mother"), true);
-    assert.equal(shown.has("maternalGm"), true);
-    assert.equal(shown.has("maternalGf"), true);
-    assert.equal(shown.has("uncle"), false);
-    assert.equal(shown.has("maternalAunt"), false);
+    applyBranch(visible, index, "person", "parents");
+    applyBranch(visible, index, "person", "ancestors");
+    assert.deepEqual([...shownOf(visible)], ["person"]);
+    applyBranch(visible, index, "person", "ancestors");
+    assert.equal(shownOf(visible).has("maternalGgm"), true);
   });
 
-  it("then maternal-grandmother female-line hides only her upstream walk", () => {
+  it("an ancestor's two dots hide only that person's ancestors", () => {
     const { index } = model();
     const visible = new Set(["person"]);
-    applyBranch(visible, index, "person", "matrilineal");
-    applyBranch(visible, index, "father", "matrilineal");
-    applyBranch(visible, index, "maternalGm", "matrilineal");
+    applyBranch(visible, index, "person", "ancestors");
+    applyBranch(visible, index, "maternalGm", "ancestors");
     const shown = shownOf(visible);
     assert.equal(shown.has("maternalGm"), true);
-    assert.equal(shown.has("maternalGf"), true);
     assert.equal(shown.has("maternalGgm"), false);
-    assert.equal(shown.has("maternalGgf"), false);
-    assert.equal(shown.has("mother"), true);
-    assert.equal(shown.has("father"), true);
-    assert.equal(shown.has("person"), true);
-    assert.equal(shown.has("gm"), true);
+    assert.equal(shown.has("gf"), true);
   });
 
   it("sibling click on the maternal grandfather adds then removes only his siblings", () => {
     const { index } = model();
-    const visible = new Set(["person"]);
-    applyBranch(visible, index, "person", "matrilineal");
-    applyBranch(visible, index, "father", "matrilineal");
-    applyBranch(visible, index, "maternalGm", "matrilineal");
+    const visible = new Set(["person", "maternalGf"]);
+    applyBranch(visible, index, "person", "ancestors");
     applyBranch(visible, index, "maternalGf", "siblings");
     assert.equal(shownOf(visible).has("maternalGfSib"), true);
     assert.equal(shownOf(visible).has("maternalGf"), true);
@@ -178,10 +165,12 @@ describe("family-model visibility", () => {
     assert.deepEqual([...shownOf(visible)], ["person"]);
   });
 
-  it("includes the mother's spouse in the female line", () => {
+  it("parents and children are in adjacent generation bands; spouses share one", () => {
     const { index } = model();
-    assert.ok(matrilineOf(index, "person").has("father"));
-    assert.ok(matrilineOf(index, "person").has("maternalGf"));
-    assert.equal(matrilineOf(index, "person").has("uncle"), false);
+    const band = (id: string) => index.persons.get(id)!.generation;
+    assert.equal(band("father"), band("person") - 1);
+    assert.equal(band("gf"), band("person") - 2);
+    assert.equal(band("spouse"), band("person"));
+    assert.equal(band("maternalGgm"), band("maternalGgf"));
   });
 });

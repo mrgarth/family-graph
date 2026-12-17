@@ -9,15 +9,16 @@ from familykg.importing import ImportRefused, import_text, load_sample, parse_im
 from familykg.paths import backups_dir, base_path, derived_path, edits_path, sample_gedcom_path, sample_turtle_path
 from familykg.shapes import validate
 
-HEAD = """@prefix fhkb: <https://w3id.org/family-graph/fhkb/> .
+HEAD = """@prefix schema: <https://schema.org/> .
+@prefix kin: <https://w3id.org/family-graph/kin/> .
 @prefix person: <https://w3id.org/family-graph/id/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 """
 OK = HEAD + """
-person:a a fhkb:Person ; rdfs:label "Anna Testcase (1900)" ; fhkb:hasSex fhkb:female ; fhkb:birthYear 1900 .
-person:b a fhkb:Person ; rdfs:label "Bert Testcase (1870)" ; fhkb:hasSex fhkb:male ; fhkb:birthYear 1870 .
-person:a fhkb:hasFather person:b .
+person:a a schema:Person ; rdfs:label "Anna Testcase (1900)" ; kin:hasSex kin:female ; kin:birthYear 1900 .
+person:b a schema:Person ; rdfs:label "Bert Testcase (1870)" ; kin:hasSex kin:male ; kin:birthYear 1870 .
+person:a kin:hasFather person:b .
 """
 
 
@@ -33,15 +34,15 @@ def test_valid_turtle_passes():
 
 
 def test_two_fathers_is_refused_with_a_readable_message():
-    text = OK + 'person:c a fhkb:Person ; rdfs:label "Carl Testcase (1871)" ; fhkb:hasSex fhkb:male .\nperson:a fhkb:hasFather person:c .\n'
+    text = OK + 'person:c a schema:Person ; rdfs:label "Carl Testcase (1871)" ; kin:hasSex kin:male .\nperson:a kin:hasFather person:c .\n'
     found = _violations(text)
     assert any(v.startswith("Anna Testcase (1900): may have at most one father") for v in found), found
 
 
 def test_own_ancestor_female_father_and_dates_are_refused():
     text = HEAD + """
-person:a a fhkb:Person ; rdfs:label "Anna" ; fhkb:hasFather person:b ; fhkb:birthYear 1900 ; fhkb:deathYear 1890 .
-person:b a fhkb:Person ; rdfs:label "Beth" ; fhkb:hasSex fhkb:female ; fhkb:hasMother person:a ; fhkb:birthYear 1950 .
+person:a a schema:Person ; rdfs:label "Anna" ; kin:hasFather person:b ; kin:birthYear 1900 ; kin:deathYear 1890 .
+person:b a schema:Person ; rdfs:label "Beth" ; kin:hasSex kin:female ; kin:hasMother person:a ; kin:birthYear 1950 .
 """
     found = " | ".join(_violations(text))
     assert "cannot be their own ancestor" in found
@@ -51,21 +52,21 @@ person:b a fhkb:Person ; rdfs:label "Beth" ; fhkb:hasSex fhkb:female ; fhkb:hasM
 
 
 def test_missing_parent_and_bad_types_are_refused():
-    text = HEAD + 'person:a a fhkb:Person ; rdfs:label "Anna" ; fhkb:hasFather person:ghost ; fhkb:birthYear "1900" .\n'
+    text = HEAD + 'person:a a schema:Person ; rdfs:label "Anna" ; kin:hasFather person:ghost ; kin:birthYear "1900" .\n'
     found = " | ".join(_violations(text))
-    assert "the father must be a fhkb:Person" in found
+    assert "the father must be a schema:Person" in found
     assert "birth year, as an xsd:integer" in found
 
 
 def test_unparseable_and_empty_files_are_refused():
     assert "not valid Turtle" in _violations("this is { not turtle")[0]
-    assert "no fhkb:Person" in _violations(HEAD + "person:a rdfs:label \"x\" .")[0]
+    assert "no schema:Person" in _violations(HEAD + "person:a rdfs:label \"x\" .")[0]
     with pytest.raises(ImportRefused, match="HEAD"):
         parse_import("x.ged", "1 NAME nobody\n")
 
 
 def test_import_replaces_after_a_backup_and_keeps_edits(sample_data):
-    edits_path(sample_data).write_text(HEAD + 'person:extra a fhkb:Person ; rdfs:label "Kept Edit" .\n')
+    edits_path(sample_data).write_text(HEAD + 'person:extra a schema:Person ; rdfs:label "Kept Edit" .\n')
     result = import_text("small.ttl", OK, sample_data)
     assert result.people == 2 and result.format == "turtle"
     assert any("base-" in b for b in result.backups)
@@ -79,7 +80,7 @@ def test_import_replaces_after_a_backup_and_keeps_edits(sample_data):
 def test_refused_import_changes_nothing(sample_data):
     before = base_path(sample_data).read_bytes()
     with pytest.raises(ImportRefused):
-        import_text("bad.ttl", OK + "person:a fhkb:hasFather person:a .\n", sample_data)
+        import_text("bad.ttl", OK + "person:a kin:hasFather person:a .\n", sample_data)
     assert base_path(sample_data).read_bytes() == before
 
 
@@ -101,3 +102,12 @@ def test_load_sample_into_an_empty_folder(tmp_path):
 
 def test_shapes_report_no_problems_on_valid_data():
     assert validate(Graph().parse(data=OK, format="turtle")) == []
+
+
+def test_an_exact_date_needs_its_recorded_phrase():
+    text = OK + 'person:a schema:birthDate "1900"^^xsd:gYear .\nperson:b schema:deathDate "1930-02-01"^^xsd:date .\n'
+    found = " ".join(_violations(text))
+    assert "no recorded birth date (kin:birthDatePhrase)" in found
+    assert "no recorded death date (kin:deathDatePhrase)" in found
+    fixed = text + 'person:a kin:birthDatePhrase "1900" .\nperson:b kin:deathDatePhrase "1 Feb 1930" .\n'
+    assert parse_import("ok.ttl", fixed)[2] == []

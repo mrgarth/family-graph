@@ -5,15 +5,16 @@ from __future__ import annotations
 import threading
 
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from rdflib import URIRef
 
 from familykg.edits import EditError, PersonForm, apply_person_edit, delete_person, read_person
+from familykg.exporting import ExportError, default_export_name, export_turtle
 from familykg.facts import load_base_graph
 from familykg.importing import ImportRefused, import_text, load_sample
 from familykg.links import person_links
-from familykg.materialize import materialize
+from familykg.materialize import MaterializeTimeout, materialize, timeout_prompt
 from familykg.paths import ask_log_path, repo_root
 from familykg.rag.guard import GuardError
 from familykg.rag.pipeline import answer_question
@@ -42,8 +43,23 @@ def _error(status: int, message: str, **extra) -> JSONResponse:
     return JSONResponse(status_code=status, content={"error": message, **extra})
 
 
-def _rematerialize(store: Store) -> dict:
-    materialize(store.data, store.root)
+def _timeout_body(exc: MaterializeTimeout, **extra) -> dict:
+    return {
+        "materialize": "timeout",
+        "rounds": exc.rounds,
+        "seconds": round(exc.seconds, 3),
+        "budget": exc.budget,
+        "prompt": timeout_prompt(exc).removesuffix(" Continue? [y/N]"),
+        "error": str(exc),
+        **extra,
+    }
+
+
+def _rematerialize(store: Store, *, time_limit: float | None | object = None, unlimited: bool = False) -> dict:
+    if unlimited:
+        materialize(store.data, store.root, time_limit=None)
+    else:
+        materialize(store.data, store.root)
     return store.load()
 
 
@@ -67,10 +83,28 @@ def reload_files() -> dict:
     return get_store().load()
 
 
+class RematerializeRequest(BaseModel):
+    noTimeLimit: bool = False
+
+
 @app.post("/api/rematerialize")
-def rematerialize() -> dict:
+def rematerialize(body: RematerializeRequest | None = None):
+    store = get_store()
+    unlimited = bool(body and body.noTimeLimit)
     with _write_lock:
-        return _rematerialize(get_store())
+        try:
+            return _rematerialize(store, unlimited=unlimited)
+        except MaterializeTimeout as exc:
+            return JSONResponse(status_code=202, content={**_timeout_body(exc), "stats": store.load()})
+
+
+@app.post("/api/materialize/continue")
+def continue_materialize():
+    """Rerun materialize with no time limit after a timeout. The run is idempotent."""
+    store = get_store()
+    with _write_lock:
+        stats = _rematerialize(store, unlimited=True)
+    return stats
 
 
 # --- settings ---------------------------------------------------------------
@@ -119,6 +153,17 @@ def import_data(body: ImportRequest):
             result = import_text(body.filename, body.content, store.data, store.root, clear_edits=body.clearEdits)
         except ImportRefused as exc:
             return _error(422, str(exc), violations=[v.as_dict() for v in exc.violations])
+        except MaterializeTimeout as exc:
+            stats = store.load()
+            return JSONResponse(
+                status_code=202,
+                content={
+                    "ok": True,
+                    **_timeout_body(exc),
+                    "stats": stats,
+                    "saved": True,
+                },
+            )
         stats = store.load()
     return {"ok": True, **result.as_dict(), "stats": stats}
 
@@ -131,9 +176,31 @@ class SampleRequest(BaseModel):
 def load_sample_data(body: SampleRequest | None = None):
     store = get_store()
     with _write_lock:
-        result = load_sample(store.data, store.root, clear_edits=bool(body and body.clearEdits))
+        try:
+            result = load_sample(store.data, store.root, clear_edits=bool(body and body.clearEdits))
+        except MaterializeTimeout as exc:
+            stats = store.load()
+            return JSONResponse(
+                status_code=202,
+                content={"ok": True, **_timeout_body(exc), "stats": stats, "saved": True},
+            )
         stats = store.load()
     return {"ok": True, **result.as_dict(), "stats": stats}
+
+
+@app.get("/api/export")
+def export_data():
+    store = get_store()
+    try:
+        text = export_turtle(store.data, store.root)
+    except ExportError as exc:
+        return _error(422, str(exc), violations=[v.as_dict() for v in exc.violations])
+    filename = default_export_name()
+    return Response(
+        content=text,
+        media_type="text/turtle; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 # --- people -----------------------------------------------------------------
@@ -173,7 +240,23 @@ def save_person(body: PersonRequest):
             saved = apply_person_edit(PersonForm.from_dict(body.model_dump()), store.data, store.root)
         except EditError as exc:
             return _error(422, str(exc), violations=[v.as_dict() for v in exc.violations])
-        stats = _rematerialize(store)
+        try:
+            stats = _rematerialize(store)
+        except MaterializeTimeout as exc:
+            stats = store.load()
+            record = read_person(load_base_graph(store.data), saved.person)
+            return JSONResponse(
+                status_code=202,
+                content={
+                    "ok": True,
+                    **_timeout_body(exc),
+                    "person": record,
+                    "added": saved.added,
+                    "removed": saved.removed,
+                    "stats": stats,
+                    "saved": True,
+                },
+            )
     record = read_person(load_base_graph(store.data), saved.person)
     return {"ok": True, "person": record, "added": saved.added, "removed": saved.removed, "stats": stats}
 
@@ -186,7 +269,13 @@ def remove_person(id: str):
             removed = delete_person(id, store.data)
         except EditError as exc:
             return _error(404, str(exc))
-        stats = _rematerialize(store)
+        try:
+            stats = _rematerialize(store)
+        except MaterializeTimeout as exc:
+            return JSONResponse(
+                status_code=202,
+                content={"ok": True, **_timeout_body(exc), "removed": removed, "stats": store.load(), "saved": True},
+            )
     return {"ok": True, "removed": removed, "stats": stats}
 
 

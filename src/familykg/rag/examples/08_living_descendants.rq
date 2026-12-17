@@ -1,14 +1,14 @@
 # Q: Which of Jane Example's descendants are still living, oldest first?
 # Living means no death date or death year is recorded.
-PREFIX fhkb: <https://w3id.org/family-graph/fhkb/>
+PREFIX kin: <https://w3id.org/family-graph/kin/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?descendant ?label ?birthYear WHERE {
   VALUES ?person { <https://w3id.org/family-graph/id/EXAMPLE-JANE> }
-  ?person fhkb:isAncestorOf ?descendant .
+  ?person kin:isAncestorOf ?descendant .
   ?descendant rdfs:label ?label .
-  OPTIONAL { ?descendant fhkb:birthYear ?birthYear }
-  FILTER NOT EXISTS { ?descendant fhkb:deathDate ?d }
-  FILTER NOT EXISTS { ?descendant fhkb:deathYear ?y }
+  OPTIONAL { ?descendant kin:birthYear ?birthYear }
+  FILTER NOT EXISTS { ?descendant kin:deathDatePhrase ?d }
+  FILTER NOT EXISTS { ?descendant kin:deathYear ?y }
 }
 ORDER BY ?birthYear
 LIMIT 200

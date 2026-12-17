@@ -25,7 +25,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from rdflib import Graph, Literal, URIRef  # noqa: E402
 from rdflib.namespace import OWL, RDF, RDFS, XSD  # noqa: E402
 
-from familykg.ns import FHKB, PERSON, SCHEMA  # noqa: E402
+from familykg.gedcom_import import exact_date  # noqa: E402
+from familykg.ns import KIN, PERSON, SCHEMA  # noqa: E402
 from familykg.turtle_io import turtle_text  # noqa: E402
 
 WEX = "Wexmoor, Northshire, England"
@@ -184,42 +185,46 @@ def turtle_graph() -> Graph:
 
     for key, (given, surname, sex, birth, birth_place, death, death_place, nick) in PEOPLE.items():
         iri = PERSON[IDS[key]]
-        graph.add((iri, RDF.type, FHKB.Person))
+        graph.add((iri, RDF.type, SCHEMA.Person))
         graph.add((iri, RDF.type, OWL.NamedIndividual))
-        graph.add((iri, RDF.type, FHKB.Man if sex == "M" else FHKB.Woman))
-        graph.add((iri, FHKB.hasSex, FHKB.male if sex == "M" else FHKB.female))
+        graph.add((iri, RDF.type, KIN.Man if sex == "M" else KIN.Woman))
+        graph.add((iri, KIN.hasSex, KIN.male if sex == "M" else KIN.female))
         graph.add((iri, RDFS.label, lit(label(key))))
-        graph.add((iri, FHKB.gedcomId, lit(IDS[key])))
-        graph.add((iri, FHKB.gedcomName, lit(f"{given} /{surname}/")))
-        graph.add((iri, FHKB.givenName, lit(given)))
-        graph.add((iri, FHKB.familyName, lit(surname)))
+        graph.add((iri, KIN.gedcomId, lit(IDS[key])))
+        graph.add((iri, KIN.gedcomName, lit(f"{given} /{surname}/")))
+        graph.add((iri, SCHEMA.givenName, lit(given)))
+        graph.add((iri, SCHEMA.familyName, lit(surname)))
         if nick:
             graph.add((iri, SCHEMA.alternateName, lit(nick)))
         if birth:
-            graph.add((iri, FHKB.birthDate, lit(birth)))
-            graph.add((iri, FHKB.birthYear, lit(year(birth))))
+            graph.add((iri, KIN.birthDatePhrase, lit(birth)))
+            graph.add((iri, KIN.birthYear, lit(year(birth))))
+            if exact_date(birth) is not None:
+                graph.add((iri, SCHEMA.birthDate, exact_date(birth)))
         if birth_place:
-            graph.add((iri, FHKB.birthPlace, lit(birth_place)))
+            graph.add((iri, SCHEMA.birthPlace, lit(birth_place)))
         if death:
-            graph.add((iri, FHKB.deathDate, lit(death)))
-            graph.add((iri, FHKB.deathYear, lit(year(death))))
+            graph.add((iri, KIN.deathDatePhrase, lit(death)))
+            graph.add((iri, KIN.deathYear, lit(year(death))))
+            if exact_date(death) is not None:
+                graph.add((iri, SCHEMA.deathDate, exact_date(death)))
         if death_place:
-            graph.add((iri, FHKB.deathPlace, lit(death_place)))
+            graph.add((iri, SCHEMA.deathPlace, lit(death_place)))
     for fam_id, (husband, wife, married, place, children) in zip(FAM_IDS, FAMILIES):
         h, w = PERSON[IDS[husband]], PERSON[IDS[wife]]
         for child in children:
-            graph.add((PERSON[IDS[child]], FHKB.hasFather, h))
-            graph.add((PERSON[IDS[child]], FHKB.hasMother, w))
-        graph.add((h, FHKB.hasSpouse, w))
+            graph.add((PERSON[IDS[child]], KIN.hasFather, h))
+            graph.add((PERSON[IDS[child]], KIN.hasMother, w))
+        graph.add((h, SCHEMA.spouse, w))
         marriage = URIRef(PERSON[fam_id])
-        graph.add((marriage, RDF.type, FHKB.Marriage))
+        graph.add((marriage, RDF.type, KIN.Marriage))
         graph.add((marriage, RDFS.label, lit(f"{label(husband)} and {label(wife)}")))
-        graph.add((marriage, FHKB.gedcomId, lit(fam_id)))
-        graph.add((marriage, FHKB.hasPartner, h))
-        graph.add((marriage, FHKB.hasPartner, w))
-        graph.add((marriage, FHKB.marriageDate, lit(married)))
-        graph.add((marriage, FHKB.marriageYear, lit(year(married))))
-        graph.add((marriage, FHKB.marriagePlace, lit(place)))
+        graph.add((marriage, KIN.gedcomId, lit(fam_id)))
+        graph.add((marriage, KIN.hasPartner, h))
+        graph.add((marriage, KIN.hasPartner, w))
+        graph.add((marriage, KIN.marriageDate, lit(married)))
+        graph.add((marriage, KIN.marriageYear, lit(year(married))))
+        graph.add((marriage, KIN.marriagePlace, lit(place)))
     return graph
 
 

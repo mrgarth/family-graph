@@ -24,7 +24,7 @@ from rdflib import Graph, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from familykg.kinship import GRAMMAR_WORDS
-from familykg.ns import FHKB, SCHEMA
+from familykg.ns import KIN, SCHEMA
 from familykg.vocab import given_name_groups, load_vocabulary
 
 FUZZY_THRESHOLD = 0.82
@@ -133,14 +133,14 @@ class PersonIndex:
         groups = given_name_groups()
         buckets: dict[str, set[URIRef]] = defaultdict(set)
         nick_keys: set[str] = set()
-        for person in graph.subjects(RDF.type, FHKB.Person):
+        for person in graph.subjects(RDF.type, SCHEMA.Person):
             if not isinstance(person, URIRef):
                 continue
             label = str(graph.value(person, RDFS.label) or person.rsplit("/", 1)[-1])
-            year = graph.value(person, FHKB.birthYear)
+            year = graph.value(person, KIN.birthYear)
             self.people[person] = Candidate(str(person), label, int(year) if year is not None and str(year).isdigit() else None)
-            given = str(graph.value(person, FHKB.givenName) or "").strip()
-            family = str(graph.value(person, FHKB.familyName) or "").strip()
+            given = str(graph.value(person, SCHEMA.givenName) or "").strip()
+            family = str(graph.value(person, SCHEMA.familyName) or "").strip()
             names = {re.sub(r"\s*\(\d{4}\)\s*$", "", label)}
             if family:
                 self.family_names.add(_fold(family))
@@ -239,7 +239,7 @@ class PersonIndex:
             if narrowed:
                 candidates = narrowed
         is_family = alias in self.family_names and len(candidates) > 1 and all(
-            _fold(str(self.graph.value(URIRef(c.id), FHKB.familyName) or "")) == alias for c in candidates
+            _fold(str(self.graph.value(URIRef(c.id), SCHEMA.familyName) or "")) == alias for c in candidates
         )
         kind = "surname" if is_family and year is None else "person"
         return Mention(surface, start, end, kind, method, candidates, score, year=year)

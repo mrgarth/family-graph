@@ -9,13 +9,13 @@ from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from familykg.facts import load_layers
-from familykg.ns import FHKB
+from familykg.ns import KIN, SCHEMA
 from familykg.paths import (
     app_vocabulary_path,
     base_path,
     data_dir,
     derived_path,
-    ontology_path,
+    ontology_paths,
     profile_path,
     repo_root,
     vocabulary_path,
@@ -102,7 +102,8 @@ class Store:
     def ontology_graph(self) -> Graph:
         graph = Graph()
         bind_prefixes(graph)
-        graph.parse(ontology_path(self.root), format="turtle")
+        for path in ontology_paths(self.root):
+            graph.parse(path, format="turtle")
         for extra in (vocabulary_path(self.root), app_vocabulary_path(self.root), profile_path(self.root)):
             if extra.exists():
                 graph.parse(extra, format="turtle")
@@ -130,8 +131,8 @@ class Store:
         with self._lock:
             graph = self.graph
             layers = self._layers
-        people = len(set(graph.subjects(RDF.type, FHKB.Person)))
-        marriages = len(set(graph.subjects(RDF.type, FHKB.Marriage)))
+        people = len(set(graph.subjects(RDF.type, SCHEMA.Person)))
+        marriages = len(set(graph.subjects(RDF.type, KIN.Marriage)))
         derived = derived_path(self.data)
         derived_count = _count(derived)
         return {

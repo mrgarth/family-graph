@@ -1,7 +1,7 @@
 """Name a kinship by walking parent links.
 
 The source file records parents, sex, and a spouse. Materialization adds
-``hasParent`` and full siblings. Degree, removal, and sexed inverses such as
+``schema:parent`` and full siblings. Degree, removal, and sexed inverses such as
 niece are read off those parent links here, so each English phrase does not
 need its own predicate.
 
@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from rdflib import Graph, URIRef
 from rdflib.namespace import RDF
 
-from familykg.ns import FHKB
+from familykg.ns import KIN, SCHEMA
 
 _ORDINAL_WORDS = {
     "first": 1,
@@ -464,12 +464,12 @@ class _Index:
     def __init__(self, graph: Graph):
         self.parents: dict[URIRef, set[URIRef]] = defaultdict(set)
         self.children: dict[URIRef, set[URIRef]] = defaultdict(set)
-        for child, parent in graph.subject_objects(FHKB.hasParent):
+        for child, parent in graph.subject_objects(SCHEMA.parent):
             if isinstance(child, URIRef) and isinstance(parent, URIRef) and child != parent:
                 self.parents[child].add(parent)
                 self.children[parent].add(child)
         self.spouses: dict[URIRef, set[URIRef]] = defaultdict(set)
-        for left, right in graph.subject_objects(FHKB.hasSpouse):
+        for left, right in graph.subject_objects(SCHEMA.spouse):
             if isinstance(left, URIRef) and isinstance(right, URIRef) and left != right:
                 self.spouses[left].add(right)
                 self.spouses[right].add(left)
@@ -479,7 +479,7 @@ class _Index:
 
     def _people(self, graph: Graph) -> list[URIRef]:
         people: set[URIRef] = set()
-        for person in graph.subjects(RDF.type, FHKB.Person):
+        for person in graph.subjects(RDF.type, SCHEMA.Person):
             if isinstance(person, URIRef):
                 people.add(person)
         people.update(self.parents)
@@ -612,8 +612,8 @@ def _structure_key(raw: _Raw) -> tuple:
 
 
 def _sex(graph: Graph, person: URIRef) -> str | None:
-    if (person, FHKB.hasSex, FHKB.male) in graph or (person, RDF.type, FHKB.Man) in graph:
+    if (person, KIN.hasSex, KIN.male) in graph or (person, RDF.type, KIN.Man) in graph:
         return "male"
-    if (person, FHKB.hasSex, FHKB.female) in graph or (person, RDF.type, FHKB.Woman) in graph:
+    if (person, KIN.hasSex, KIN.female) in graph or (person, RDF.type, KIN.Woman) in graph:
         return "female"
     return None

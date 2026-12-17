@@ -16,12 +16,13 @@ from pathlib import Path
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, SKOS
 
-from familykg.ns import FHKB
+from familykg.ns import KIN, SCHEMA
 from familykg.paths import repo_root, vocabulary_path
 
 APP = Namespace("https://w3id.org/family-graph/app/")
 GIVEN_NAMES = URIRef("https://w3id.org/family-graph/vocab/givenNames")
 QUESTION_WORDS = URIRef("https://w3id.org/family-graph/vocab/questionWords")
+_PROPERTY_NAMESPACES = (("kin", KIN), ("schema", SCHEMA))
 
 WALK_DIRECTIONS = frozenset({"up", "down", "both", "spouse", "sibling", "family", "roster", "pair", "none"})
 WALK_DEPTHS = frozenset({"one", "all"})
@@ -195,10 +196,14 @@ def _property(graph: Graph, subject: URIRef, predicate: URIRef) -> str | None:
 
 
 def _properties(graph: Graph, subject: URIRef, predicate: URIRef) -> tuple[str, ...]:
+    """Prefixed names (``kin:hasFather``, ``schema:parent``) of the properties a concept names."""
     names: list[str] = []
     for item in graph.objects(subject, predicate):
         text = str(item)
-        if not text.startswith(str(FHKB)):
-            raise VocabularyError(f"{subject} points {predicate.rsplit('/', 1)[-1]} at {text}, which is not an fhkb: term.")
-        names.append(text[len(str(FHKB)) :])
+        for prefix, namespace in _PROPERTY_NAMESPACES:
+            if text.startswith(str(namespace)):
+                names.append(f"{prefix}:{text[len(str(namespace)) :]}")
+                break
+        else:
+            raise VocabularyError(f"{subject} points {predicate.rsplit('/', 1)[-1]} at {text}, which is not a kin: or schema: term.")
     return tuple(sorted(names))

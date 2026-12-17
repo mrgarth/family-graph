@@ -15,7 +15,7 @@ from pyshacl import validate as shacl_validate
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS, SH
 
-from familykg.paths import ontology_path, repo_root, shapes_path
+from familykg.paths import ontology_paths, repo_root, shapes_path
 
 
 @dataclass(frozen=True)
@@ -50,14 +50,15 @@ def _shapes(root: str) -> Graph:
 
 @lru_cache(maxsize=2)
 def _class_tree(root: str) -> Graph:
-    """Only the subclass axioms, so sh:class sees a fhkb:Man as a fhkb:Person.
+    """Only the subclass axioms, so sh:class sees a kin:Man as a schema:Person.
 
     Domain and range axioms are left out on purpose: with them, any object of
     hasFather would be inferred to be a person, and the check that a father
     exists in the file would always pass.
     """
     ontology = Graph()
-    ontology.parse(ontology_path(Path(root)), format="turtle")
+    for path in ontology_paths(Path(root)):
+        ontology.parse(path, format="turtle")
     tree = Graph()
     for triple in ontology.triples((None, RDFS.subClassOf, None)):
         if isinstance(triple[2], URIRef):

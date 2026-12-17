@@ -35,9 +35,19 @@ def test_load_sample_then_explore(client):
     assert len(links) == 40 and any(l["label"] == "Ada Quillfeather (1922)" for l in links)
 
 
+def test_export_downloads_turtle(client):
+    client.post("/api/load-sample")
+    response = client.get("/api/export")
+    assert response.status_code == 200
+    assert "text/turtle" in response.headers["content-type"]
+    assert "family-tree-" in response.headers["content-disposition"]
+    assert "schema:Person" in response.text
+    assert "app:Retraction" not in response.text.split("@prefix", 1)[-1]
+
+
 def test_invalid_turtle_is_refused_with_violations(client):
-    text = ("@prefix fhkb: <https://w3id.org/family-graph/fhkb/> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n"
-            "<urn:a> a fhkb:Person ; rdfs:label \"A\" ; fhkb:hasFather <urn:a> .")
+    text = ("@prefix schema: <https://schema.org/> . @prefix kin: <https://w3id.org/family-graph/kin/> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n"
+            "<urn:a> a schema:Person ; rdfs:label \"A\" ; kin:hasFather <urn:a> .")
     response = client.post("/api/import", json={"filename": "bad.ttl", "content": text})
     assert response.status_code == 422
     body = response.json()
@@ -70,7 +80,7 @@ def test_settings_never_return_the_key(client):
 
 def test_sparql_endpoint_is_guarded(client):
     client.post("/api/load-sample")
-    ok = client.post("/api/sparql", json={"query": "SELECT ?x WHERE { ?x a fhkb:Person }"}).json()
+    ok = client.post("/api/sparql", json={"query": "SELECT ?x WHERE { ?x a schema:Person }"}).json()
     assert len(ok["rows"]) == 40
     refused = client.post("/api/sparql", json={"query": "DELETE WHERE { ?s ?p ?o }"})
     assert refused.status_code == 400 and "Only read queries" in refused.json()["error"]

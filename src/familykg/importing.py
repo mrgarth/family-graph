@@ -5,7 +5,7 @@ Two formats:
 - **GEDCOM** (``.ged``, as Ancestry exports it): converted by
   ``familykg.gedcom_import``. Shape violations are reported as warnings; a
   family tree export is taken as it is.
-- **Turtle** (``.ttl``): must parse, must hold at least one ``fhkb:Person``,
+- **Turtle** (``.ttl``): must parse, must hold at least one ``schema:Person``,
   and must conform to ``ontology/shapes.ttl``. Otherwise nothing changes and
   the violations are returned.
 
@@ -25,11 +25,10 @@ from rdflib.namespace import RDF
 from familykg.backup import backup_file
 from familykg.gedcom_import import GedcomError, gedcom_to_graph
 from familykg.materialize import materialize
-from familykg.ns import FHKB
+from familykg.ns import KIN, SCHEMA
 from familykg.paths import (
     base_path,
     data_dir,
-    derived_path,
     edits_path,
     last_import_path,
     repo_root,
@@ -92,7 +91,7 @@ def parse_import(filename: str, text: str, root: Path | None = None) -> tuple[st
             graph, _ = gedcom_to_graph(text)
         except GedcomError as exc:
             raise ImportRefused(str(exc)) from exc
-        if not set(graph.subjects(RDF.type, FHKB.Person)):
+        if not set(graph.subjects(RDF.type, SCHEMA.Person)):
             raise ImportRefused("The GEDCOM file has no people (no INDI records).")
         return kind, graph, validate(graph, root)
     graph = Graph()
@@ -101,10 +100,10 @@ def parse_import(filename: str, text: str, root: Path | None = None) -> tuple[st
         graph.parse(data=text, format="turtle")
     except Exception as exc:  # noqa: BLE001 - rdflib raises several parser error types
         raise ImportRefused(f"The file is not valid Turtle: {exc}") from exc
-    if not set(graph.subjects(RDF.type, FHKB.Person)):
+    if not set(graph.subjects(RDF.type, SCHEMA.Person)):
         raise ImportRefused(
-            "The Turtle file has no fhkb:Person. People must be typed "
-            "<https://w3id.org/family-graph/fhkb/Person>."
+            "The Turtle file has no schema:Person. People must be typed "
+            "<https://schema.org/Person>."
         )
     violations = validate(graph, root)
     if violations:
@@ -122,6 +121,8 @@ def import_text(
     root: Path | None = None,
     *,
     clear_edits: bool = False,
+    time_limit: float | None = None,
+    limit_specified: bool = False,
 ) -> ImportResult:
     root = root or repo_root()
     data = data or data_dir(root)
@@ -142,11 +143,14 @@ def import_text(
     last_import_path(data, suffix).write_text(text, encoding="utf-8")
     if clear_edits and edits_path(data).exists():
         edits_path(data).unlink()
-    if derived_path(data).exists():
-        derived_path(data).unlink()
-    derived = materialize(data, root)
-    people = len(set(graph.subjects(RDF.type, FHKB.Person)))
-    marriages = len(set(graph.subjects(RDF.type, FHKB.Marriage)))
+    # Leave any previous derived.ttl in place until materialize succeeds.
+    # A timeout then keeps the old inferred triples, marked out of date.
+    if limit_specified:
+        derived = materialize(data, root, time_limit=time_limit)
+    else:
+        derived = materialize(data, root)
+    people = len(set(graph.subjects(RDF.type, SCHEMA.Person)))
+    marriages = len(set(graph.subjects(RDF.type, KIN.Marriage)))
     return ImportResult(
         format=kind,
         people=people,
@@ -159,11 +163,41 @@ def import_text(
     )
 
 
-def import_file(path: Path, data: Path | None = None, root: Path | None = None, *, clear_edits: bool = False) -> ImportResult:
-    return import_text(path.name, path.read_text(encoding="utf-8"), data, root, clear_edits=clear_edits)
+def import_file(
+    path: Path,
+    data: Path | None = None,
+    root: Path | None = None,
+    *,
+    clear_edits: bool = False,
+    time_limit: float | None = None,
+    limit_specified: bool = False,
+) -> ImportResult:
+    return import_text(
+        path.name,
+        path.read_text(encoding="utf-8"),
+        data,
+        root,
+        clear_edits=clear_edits,
+        time_limit=time_limit,
+        limit_specified=limit_specified,
+    )
 
 
-def load_sample(data: Path | None = None, root: Path | None = None, *, clear_edits: bool = False) -> ImportResult:
+def load_sample(
+    data: Path | None = None,
+    root: Path | None = None,
+    *,
+    clear_edits: bool = False,
+    time_limit: float | None = None,
+    limit_specified: bool = False,
+) -> ImportResult:
     """Import the fictional sample family."""
     root = root or repo_root()
-    return import_file(sample_turtle_path(root), data, root, clear_edits=clear_edits)
+    return import_file(
+        sample_turtle_path(root),
+        data,
+        root,
+        clear_edits=clear_edits,
+        time_limit=time_limit,
+        limit_specified=limit_specified,
+    )

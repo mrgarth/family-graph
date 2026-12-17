@@ -1,13 +1,13 @@
 # Q: Who are Jane Example's first cousins?
 # A kinship the ontology names directly: follow the materialized property.
-PREFIX fhkb: <https://w3id.org/family-graph/fhkb/>
+PREFIX kin: <https://w3id.org/family-graph/kin/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT DISTINCT ?person ?personLabel ?relative ?relativeLabel ?relativeBirthYear WHERE {
   VALUES ?person { <https://w3id.org/family-graph/id/EXAMPLE-JANE> }
-  ?person fhkb:hasFirstCousin ?relative .
+  ?person kin:hasFirstCousin ?relative .
   ?person rdfs:label ?personLabel .
   ?relative rdfs:label ?relativeLabel .
-  OPTIONAL { ?relative fhkb:birthYear ?relativeBirthYear }
+  OPTIONAL { ?relative kin:birthYear ?relativeBirthYear }
 }
 ORDER BY ?relativeBirthYear
 LIMIT 200

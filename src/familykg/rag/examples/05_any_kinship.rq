@@ -2,12 +2,12 @@
 # A kinship no property names: test every person with app:isKin
 # (?relative is ?person's <term>). Terms: "half-sister", "great-aunt",
 # "second cousin twice removed", "great-grandson", "any cousin", ...
-PREFIX fhkb: <https://w3id.org/family-graph/fhkb/>
+PREFIX schema: <https://schema.org/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX app: <https://w3id.org/family-graph/app/>
 SELECT ?relative ?relativeLabel WHERE {
   VALUES ?person { <https://w3id.org/family-graph/id/EXAMPLE-JANE> }
-  ?relative a fhkb:Person ; rdfs:label ?relativeLabel .
+  ?relative a schema:Person ; rdfs:label ?relativeLabel .
   FILTER(app:isKin(?relative, ?person, "half first cousin once removed"))
 }
 ORDER BY ?relativeLabel

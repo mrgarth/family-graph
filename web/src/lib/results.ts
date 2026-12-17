@@ -95,9 +95,11 @@ const HEADERS: Record<string, string> = {
   label: "Name",
   sex: "Sex",
   birthDate: "Born",
+  birthDatePhrase: "Born",
   birthPlace: "Birth place",
   birthYear: "Birth year",
   deathDate: "Died",
+  deathDatePhrase: "Died",
   deathPlace: "Death place",
   deathYear: "Death year",
   father: "Father",
@@ -238,12 +240,12 @@ export function prefersText(result: SparqlResult): boolean {
     const cell = result.rows[0][result.variables[0]];
     return cell?.type === "literal";
   }
-  if (result.rows.length === 1 && result.variables.includes("label") && result.variables.includes("birthDate")) {
+  if (result.rows.length === 1 && result.variables.includes("label") && (result.variables.includes("birthDate") || result.variables.includes("birthDatePhrase"))) {
     return true;
   }
   if (
     result.rows.length <= 1 &&
-    result.variables.some((name) => ["birthDate", "deathDate", "father", "sex"].includes(name))
+    result.variables.some((name) => ["birthDate", "birthDatePhrase", "deathDate", "deathDatePhrase", "father", "sex"].includes(name))
   ) {
     return true;
   }

@@ -1,12 +1,13 @@
 # Q: When and where was Jane Example born, and when did she die?
-PREFIX fhkb: <https://w3id.org/family-graph/fhkb/>
+PREFIX schema: <https://schema.org/>
+PREFIX kin: <https://w3id.org/family-graph/kin/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?person ?label ?birthDate ?birthPlace ?deathDate ?deathPlace WHERE {
   VALUES ?person { <https://w3id.org/family-graph/id/EXAMPLE-JANE> }
   ?person rdfs:label ?label .
-  OPTIONAL { ?person fhkb:birthDate ?birthDate }
-  OPTIONAL { ?person fhkb:birthPlace ?birthPlace }
-  OPTIONAL { ?person fhkb:deathDate ?deathDate }
-  OPTIONAL { ?person fhkb:deathPlace ?deathPlace }
+  OPTIONAL { ?person kin:birthDatePhrase ?birthDate }
+  OPTIONAL { ?person schema:birthPlace ?birthPlace }
+  OPTIONAL { ?person kin:deathDatePhrase ?deathDate }
+  OPTIONAL { ?person schema:deathPlace ?deathPlace }
 }
 LIMIT 10

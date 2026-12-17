@@ -9,7 +9,11 @@
  *     small "union" node per couple so a child hangs off both parents.
  *  3. `applyBranch` adds or removes one walk from a visible-person set.
  *     `computeVisibility` then marks which couples, unions, and links are shown.
+ *
+ * Generation bands and estimated birth years come from `tree-layout.ts`.
  */
+
+import { estimateBirthYears, generationBands, type LineagePerson } from "./tree-layout.ts";
 
 // ---------------------------------------------------------------------------
 // Raw data (one row per person from GET /api/links)
@@ -40,8 +44,8 @@ export type RawFamilyData = RawPerson[];
  * is its own GoJS port (`portId` is the person key) inside the couple.
  */
 export type CardAction =
-  | "patrilineal"
-  | "matrilineal"
+  | "parents"
+  | "ancestors"
   | "siblings"
   | "isolate"
   | "children"
@@ -52,9 +56,16 @@ export interface PersonItemData {
   name: string;
   sex: Sex | "unknown";
   lifespan: string;
+  /** Generation band: 0 is born 2010-2030, -1 their parents, and so on. */
   generation: number;
-  hasFather: boolean;
-  hasMother: boolean;
+  /** Recorded birth year, or an estimate from relatives (see `estimated`). */
+  birthYear: number;
+  estimated: boolean;
+  /** Absolute layout only: "b. c. 1934 (estimated)", else "". */
+  estimateNote: string;
+  /** Absolute layout only: pixels this card sits below the couple's oldest member. */
+  yOffset: number;
+  hasParents: boolean;
   hasSiblings: boolean;
   hasChildren: boolean;
   shown: boolean;
@@ -231,11 +242,14 @@ export function toGraphLinksModel(raw: RawFamilyData): FamilyModelData {
   const siblingsOf = siblingsFromParents(known, fatherOf, motherOf, childrenOf);
 
   const unions = [...unionMap.entries()].map(([key, union]) => ({ key, ...union }));
-  const generations = assignGenerations(
-    raw.map((person) => person.id),
-    unions,
-    parentsOf,
-  );
+  const lineage: LineagePerson[] = raw.map((person) => ({
+    id: person.id,
+    year: person.year,
+    parents: parentsOf.get(person.id) ?? [],
+    spouses: spousesOf.get(person.id) ?? [],
+  }));
+  const generations = generationBands(lineage);
+  const birthYears = estimateBirthYears(lineage, generations);
 
   const persons = new Map<string, PersonItemData>();
   for (const person of raw) {
@@ -245,8 +259,11 @@ export function toGraphLinksModel(raw: RawFamilyData): FamilyModelData {
       sex: person.sex ?? "unknown",
       lifespan: lifespan(person.year, person.deathYear),
       generation: generations.get(person.id) ?? 0,
-      hasFather: fatherOf.has(person.id),
-      hasMother: motherOf.has(person.id),
+      birthYear: birthYears.get(person.id)?.year ?? 0,
+      estimated: birthYears.get(person.id)?.estimated ?? true,
+      estimateNote: "",
+      yOffset: 0,
+      hasParents: parentsOf.has(person.id),
       hasSiblings: (siblingsOf.get(person.id)?.length ?? 0) > 0,
       hasChildren: childrenOf.has(person.id),
       shown: true,
@@ -323,55 +340,6 @@ export function toGraphLinksModel(raw: RawFamilyData): FamilyModelData {
   };
 }
 
-/**
- * A generation number per person, so every generation sits on one row.
- * Forward pass: partners share the deeper generation, children sit one below.
- * Backward pass: a couple with no recorded parents moves down next to their
- * earliest child, so a short line does not float far above a long one.
- */
-function assignGenerations(
-  ids: string[],
-  unions: { partners: string[]; children: string[] }[],
-  parentsOf: Map<string, string[]>,
-): Map<string, number> {
-  const gen = new Map<string, number>(ids.map((id) => [id, 0]));
-  const get = (id: string) => gen.get(id) ?? 0;
-  const unionCount = new Map<string, number>();
-  for (const union of unions) for (const p of union.partners) unionCount.set(p, (unionCount.get(p) ?? 0) + 1);
-
-  const limit = ids.length * 4 + 8; // guards against cycles in bad data
-  for (let pass = 0; pass < limit; pass += 1) {
-    let changed = false;
-    for (const union of unions) {
-      const g = Math.max(...union.partners.map(get));
-      for (const p of union.partners) {
-        if (get(p) < g) {
-          gen.set(p, g);
-          changed = true;
-        }
-      }
-      for (const c of union.children) {
-        if (get(c) < g + 1) {
-          gen.set(c, g + 1);
-          changed = true;
-        }
-      }
-    }
-    for (const union of unions) {
-      if (union.children.length === 0) continue;
-      const free = union.partners.every((p) => !parentsOf.has(p) && unionCount.get(p) === 1);
-      if (!free) continue;
-      const target = Math.min(...union.children.map(get)) - 1;
-      if (target > Math.max(...union.partners.map(get))) {
-        for (const p of union.partners) gen.set(p, target);
-        changed = true;
-      }
-    }
-    if (!changed) break;
-  }
-  return gen;
-}
-
 function siblingsFromParents(
   known: ReadonlySet<string>,
   fatherOf: ReadonlyMap<string, string>,
@@ -415,24 +383,17 @@ function reach(start: string, next: Map<string, string[]>): Set<string> {
   return seen;
 }
 
-/** Father, father's father, and so on. No spouses and no siblings. */
-export function patrilineAncestors(index: FamilyIndex, id: string): Set<string> {
-  return walkAncestors(id, (person) => index.fatherOf.get(person));
+/** Mother and father only. */
+export function parentsWalk(index: FamilyIndex, id: string): Set<string> {
+  return new Set(index.parentsOf.get(id) ?? []);
 }
 
-/** Mother, mother's mother, and so on. No spouses and no siblings. */
-export function matrilineAncestors(index: FamilyIndex, id: string): Set<string> {
-  return walkAncestors(id, (person) => index.motherOf.get(person));
-}
-
-/** Direct male ancestors of `id`, plus each man's spouses. No siblings. */
-export function patrilineOf(index: FamilyIndex, id: string): Set<string> {
-  return withSpouses(patrilineAncestors(index, id), index.spousesOf);
-}
-
-/** Direct female ancestors of `id`, plus each woman's spouses. No siblings. */
-export function matrilineOf(index: FamilyIndex, id: string): Set<string> {
-  return withSpouses(matrilineAncestors(index, id), index.spousesOf);
+/**
+ * Every direct ancestor up every line: parents, grandparents, and so on.
+ * No siblings, no other spouses of an ancestor, no other relatives.
+ */
+export function ancestorsWalk(index: FamilyIndex, id: string): Set<string> {
+  return reach(id, index.parentsOf);
 }
 
 /** Immediate children plus this person's spouses. Not the children's spouses. */
@@ -455,24 +416,6 @@ export function everyoneOf(index: FamilyIndex): Set<string> {
   return new Set(index.persons.keys());
 }
 
-function walkAncestors(start: string, next: (id: string) => string | undefined): Set<string> {
-  const seen = new Set<string>();
-  let current = next(start);
-  while (current && !seen.has(current)) {
-    seen.add(current);
-    current = next(current);
-  }
-  return seen;
-}
-
-function withSpouses(people: ReadonlySet<string>, spousesOf: ReadonlyMap<string, string[]>): Set<string> {
-  const seen = new Set(people);
-  for (const id of people) {
-    for (const spouse of spousesOf.get(id) ?? []) seen.add(spouse);
-  }
-  return seen;
-}
-
 /** Blood descendants plus the spouses of those descendants. */
 export function descendantCone(index: FamilyIndex, id: string): Set<string> {
   const blood = reach(id, index.childrenOf);
@@ -488,23 +431,23 @@ function hopHidden(visible: ReadonlySet<string>, hops: readonly string[]): boole
 }
 
 function walkFor(index: FamilyIndex, person: string, action: Exclude<CardAction, "isolate">): Set<string> {
-  if (action === "patrilineal") return patrilineOf(index, person);
-  if (action === "matrilineal") return matrilineOf(index, person);
+  if (action === "parents") return parentsWalk(index, person);
+  if (action === "ancestors") return ancestorsWalk(index, person);
   if (action === "siblings") return new Set(index.siblingsOf.get(person) ?? []);
   if (action === "children") return childrenWalk(index, person);
   return descendantsWalk(index, person);
 }
 
 function hopsFor(index: FamilyIndex, person: string, action: Exclude<CardAction, "isolate">): string[] {
-  if (action === "patrilineal") return [index.fatherOf.get(person)].filter((id): id is string => !!id);
-  if (action === "matrilineal") return [index.motherOf.get(person)].filter((id): id is string => !!id);
+  if (action === "parents" || action === "ancestors") return index.parentsOf.get(person) ?? [];
   if (action === "siblings") return index.siblingsOf.get(person) ?? [];
   return index.childrenOf.get(person) ?? [];
 }
 
 /**
  * One-shot add or remove. If the next hop is hidden (siblings: any sibling
- * hidden; children/descendants: any immediate child hidden), union the walk
+ * hidden; children/descendants: any immediate child hidden; parents/ancestors:
+ * either parent hidden), union the walk
  * into `visible`. Otherwise subtract it. The clicked person is never added
  * or removed. Isolate replaces the set with that person only.
  */

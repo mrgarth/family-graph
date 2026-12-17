@@ -28,8 +28,8 @@ from rdflib.namespace import OWL, RDF, RDFS, XSD
 
 from familykg.backup import backup_file
 from familykg.facts import RETRACTION, Layers, load_layers
-from familykg.gedcom_import import extract_year
-from familykg.ns import EDIT, FHKB, PERSON, SCHEMA
+from familykg.gedcom_import import exact_date, extract_year
+from familykg.ns import EDIT, KIN, PERSON, SCHEMA
 from familykg.paths import data_dir, edits_path, repo_root
 from familykg.shapes import Violation, validate
 from familykg.turtle_io import bind_prefixes, turtle_text
@@ -42,24 +42,27 @@ HEADER = """\
 
 TEXT_FIELDS = {
     "label": RDFS.label,
-    "givenName": FHKB.givenName,
-    "familyName": FHKB.familyName,
-    "birthDate": FHKB.birthDate,
-    "birthPlace": FHKB.birthPlace,
-    "deathDate": FHKB.deathDate,
-    "deathPlace": FHKB.deathPlace,
+    "givenName": SCHEMA.givenName,
+    "familyName": SCHEMA.familyName,
+    "birthDate": KIN.birthDatePhrase,
+    "birthPlace": SCHEMA.birthPlace,
+    "deathDate": KIN.deathDatePhrase,
+    "deathPlace": SCHEMA.deathPlace,
 }
-YEAR_FIELDS = {"birthDate": FHKB.birthYear, "deathDate": FHKB.deathYear}
-SEX_TYPES = {"male": (FHKB.male, FHKB.Man), "female": (FHKB.female, FHKB.Woman)}
+YEAR_FIELDS = {"birthDate": KIN.birthYear, "deathDate": KIN.deathYear}
+# The exact schema.org date, written only when the phrase is an exact date (D37).
+EXACT_DATE_FIELDS = {"birthDate": SCHEMA.birthDate, "deathDate": SCHEMA.deathDate}
+SEX_TYPES = {"male": (KIN.male, KIN.Man), "female": (KIN.female, KIN.Woman)}
 
 # Predicates on the person that the form owns. Anything else (gedcomId, notes,
 # provenance) is left as it is.
 OWNED = {
     *TEXT_FIELDS.values(),
     *YEAR_FIELDS.values(),
-    FHKB.hasSex,
-    FHKB.hasFather,
-    FHKB.hasMother,
+    *EXACT_DATE_FIELDS.values(),
+    KIN.hasSex,
+    KIN.hasFather,
+    KIN.hasMother,
     SCHEMA.alternateName,
 }
 
@@ -120,28 +123,28 @@ def _text(graph: Graph, subject: URIRef, predicate: URIRef) -> str:
 
 
 def spouses_of(graph: Graph, person: URIRef) -> list[URIRef]:
-    found = {o for o in graph.objects(person, FHKB.hasSpouse) if isinstance(o, URIRef)}
-    found |= {s for s in graph.subjects(FHKB.hasSpouse, person) if isinstance(s, URIRef)}
+    found = {o for o in graph.objects(person, SCHEMA.spouse) if isinstance(o, URIRef)}
+    found |= {s for s in graph.subjects(SCHEMA.spouse, person) if isinstance(s, URIRef)}
     found.discard(person)
     return sorted(found, key=str)
 
 
 def read_person(graph: Graph, person: URIRef) -> dict:
     """The form fields for one person, read from an effective base graph."""
-    sex_node = graph.value(person, FHKB.hasSex)
-    sex = "male" if sex_node == FHKB.male else "female" if sex_node == FHKB.female else None
-    father = graph.value(person, FHKB.hasFather)
-    mother = graph.value(person, FHKB.hasMother)
+    sex_node = graph.value(person, KIN.hasSex)
+    sex = "male" if sex_node == KIN.male else "female" if sex_node == KIN.female else None
+    father = graph.value(person, KIN.hasFather)
+    mother = graph.value(person, KIN.hasMother)
     return {
         "id": str(person),
         "label": _text(graph, person, RDFS.label),
-        "givenName": _text(graph, person, FHKB.givenName),
-        "familyName": _text(graph, person, FHKB.familyName),
+        "givenName": _text(graph, person, SCHEMA.givenName),
+        "familyName": _text(graph, person, SCHEMA.familyName),
         "sex": sex,
-        "birthDate": _text(graph, person, FHKB.birthDate),
-        "birthPlace": _text(graph, person, FHKB.birthPlace),
-        "deathDate": _text(graph, person, FHKB.deathDate),
-        "deathPlace": _text(graph, person, FHKB.deathPlace),
+        "birthDate": _text(graph, person, KIN.birthDatePhrase),
+        "birthPlace": _text(graph, person, SCHEMA.birthPlace),
+        "deathDate": _text(graph, person, KIN.deathDatePhrase),
+        "deathPlace": _text(graph, person, SCHEMA.deathPlace),
         "father": str(father) if isinstance(father, URIRef) else None,
         "mother": str(mother) if isinstance(mother, URIRef) else None,
         "spouses": [str(s) for s in spouses_of(graph, person)],
@@ -179,12 +182,16 @@ def _desired(form: PersonForm, person: URIRef) -> set[tuple]:
         year = extract_year(values[key])
         if year is not None:
             triples.add((person, predicate, _literal(year)))
+    for key, predicate in EXACT_DATE_FIELDS.items():
+        exact = exact_date(values[key])
+        if exact is not None:
+            triples.add((person, predicate, exact))
     if form.sex in SEX_TYPES:
-        triples.add((person, FHKB.hasSex, SEX_TYPES[form.sex][0]))
+        triples.add((person, KIN.hasSex, SEX_TYPES[form.sex][0]))
     if form.father:
-        triples.add((person, FHKB.hasFather, URIRef(form.father)))
+        triples.add((person, KIN.hasFather, URIRef(form.father)))
     if form.mother:
-        triples.add((person, FHKB.hasMother, URIRef(form.mother)))
+        triples.add((person, KIN.hasMother, URIRef(form.mother)))
     for alias in form.alsoKnownAs:
         triples.add((person, SCHEMA.alternateName, _literal(alias)))
     return triples
@@ -233,8 +240,8 @@ def edits_graph(layers: Layers) -> Graph:
 def _marriages_between(graph: Graph, left: URIRef, right: URIRef) -> list[URIRef]:
     return [
         node
-        for node in graph.subjects(FHKB.hasPartner, left)
-        if isinstance(node, URIRef) and (node, FHKB.hasPartner, right) in graph
+        for node in graph.subjects(KIN.hasPartner, left)
+        if isinstance(node, URIRef) and (node, KIN.hasPartner, right) in graph
     ]
 
 
@@ -257,21 +264,21 @@ def apply_person_edit(form: PersonForm, data: Path | None = None, root: Path | N
     before = layers.effective()
     person = URIRef(form.id) if form.id else new_person_iri()
     creating = form.id is None
-    if not creating and (person, RDF.type, FHKB.Person) not in before:
+    if not creating and (person, RDF.type, SCHEMA.Person) not in before:
         raise EditError(f"No person {person} in the graph.")
     if not (form.label or default_label(form)):
         raise EditError("A person needs a name: fill in a given name, a family name or a display name.")
     if form.sex not in (None, "male", "female"):
         raise EditError("Sex must be male, female or left empty.")
     for other in [form.father, form.mother, *form.spouses]:
-        if other and (URIRef(other), RDF.type, FHKB.Person) not in before:
+        if other and (URIRef(other), RDF.type, SCHEMA.Person) not in before:
             raise EditError(f"{other} is not a person in the graph.")
 
     patch = Patch(layers)
     added = removed = 0
 
     # Types every person carries; the sex type follows the sex field.
-    for triple in ((person, RDF.type, FHKB.Person), (person, RDF.type, OWL.NamedIndividual)):
+    for triple in ((person, RDF.type, SCHEMA.Person), (person, RDF.type, OWL.NamedIndividual)):
         if triple not in before:
             patch.add(triple)
             added += 1
@@ -293,13 +300,13 @@ def apply_person_edit(form: PersonForm, data: Path | None = None, root: Path | N
         patch.add(triple)
         added += 1
 
-    # Spouses: a hasSpouse link in either direction, plus the marriage node.
+    # Spouses: a schema:spouse link in either direction, plus the marriage node.
     now = set(spouses_of(before, person))
     wanted = {URIRef(s) for s in form.spouses}
     wanted.discard(person)
     label = form.label or default_label(form)
     for gone in now - wanted:
-        for triple in ((person, FHKB.hasSpouse, gone), (gone, FHKB.hasSpouse, person)):
+        for triple in ((person, SCHEMA.spouse, gone), (gone, SCHEMA.spouse, person)):
             if triple in before:
                 patch.remove(triple)
                 removed += 1
@@ -307,14 +314,14 @@ def apply_person_edit(form: PersonForm, data: Path | None = None, root: Path | N
             patch.remove_subject(node, before)
             removed += 1
     for new in wanted - now:
-        patch.add((person, FHKB.hasSpouse, new))
+        patch.add((person, SCHEMA.spouse, new))
         marriage = PERSON[f"M{uuid.uuid4().hex[:12]}"]
         other = before.value(new, RDFS.label)
         for triple in (
-            (marriage, RDF.type, FHKB.Marriage),
+            (marriage, RDF.type, KIN.Marriage),
             (marriage, RDFS.label, Literal(f"{label} and {other or new}")),
-            (marriage, FHKB.hasPartner, person),
-            (marriage, FHKB.hasPartner, new),
+            (marriage, KIN.hasPartner, person),
+            (marriage, KIN.hasPartner, new),
         ):
             patch.add(triple)
         added += 1
@@ -336,11 +343,11 @@ def delete_person(person_id: str, data: Path | None = None) -> int:
     layers = load_layers(data)
     before = layers.effective()
     person = URIRef(person_id)
-    if (person, RDF.type, FHKB.Person) not in before:
+    if (person, RDF.type, SCHEMA.Person) not in before:
         raise EditError(f"No person {person} in the graph.")
     patch = Patch(layers)
     removed = 0
-    for node in list(before.subjects(FHKB.hasPartner, person)):
+    for node in list(before.subjects(KIN.hasPartner, person)):
         patch.remove_subject(node, before)
         removed += 1
     for triple in list(before.triples((person, None, None))) + list(before.triples((None, None, person))):

@@ -49,7 +49,23 @@ def ontology_dir(root: Path | None = None) -> Path:
 
 
 def ontology_path(root: Path | None = None) -> Path:
-    return ontology_dir(root) / "fhkb.ttl"
+    """Our own terms (kin:)."""
+    return ontology_dir(root) / "kin.ttl"
+
+
+def alignment_path(root: Path | None = None) -> Path:
+    """Axioms about the schema.org terms we reuse, and skos:closeMatch mappings."""
+    return ontology_dir(root) / "align.ttl"
+
+
+def ontology_paths(root: Path | None = None) -> tuple[Path, Path]:
+    """The OWL input of the reasoner: kin.ttl and align.ttl."""
+    return ontology_path(root), alignment_path(root)
+
+
+def sibling_rules_path(root: Path | None = None) -> Path:
+    """Guarded sibling CONSTRUCT. See ontology/rules/siblings.rq."""
+    return ontology_dir(root) / "rules" / "siblings.rq"
 
 
 def vocabulary_path(root: Path | None = None) -> Path:

@@ -7,7 +7,7 @@ from rdflib.compare import graph_diff, isomorphic, to_isomorphic
 from rdflib.namespace import RDF
 
 from familykg.gedcom_import import gedcom_to_graph
-from familykg.ns import FHKB
+from familykg.ns import KIN, SCHEMA
 from familykg.paths import sample_gedcom_path, sample_turtle_path
 from familykg.shapes import validate
 
@@ -40,27 +40,27 @@ def test_turtle_conforms_to_the_shapes():
 
 def test_size_and_shape(sample_store):
     graph = sample_store.graph
-    people = set(graph.subjects(RDF.type, FHKB.Person))
+    people = set(graph.subjects(RDF.type, SCHEMA.Person))
     assert 35 <= len(people) <= 45
     # Five generations from Thomas (1841) to his great-great-grandchildren.
-    assert (P["thomas_sr"], FHKB.isAncestorOf, P["robert"]) in graph
-    assert (P["robert"], FHKB.hasGreatGrandparent, P["william"]) in graph
+    assert (P["thomas_sr"], KIN.isAncestorOf, P["robert"]) in graph
+    assert (P["robert"], KIN.hasGreatGrandparent, P["william"]) in graph
     marriages = {}
-    for marriage, _, person in graph.triples((None, FHKB.hasPartner, None)):
+    for marriage, _, person in graph.triples((None, KIN.hasPartner, None)):
         marriages.setdefault(person, set()).add(marriage)
     assert {p for p, m in marriages.items() if len(m) > 1} == {P["thomas_sr"], P["arthur"]}
-    assert (P["peter"], FHKB.hasHalfSibling, P["ada"]) in graph
-    assert (P["ada"], FHKB.hasSecondCousin, P["stanley"]) in graph
-    assert (P["robert"], FHKB.hasFirstCousinOnceRemoved, P["margaret"]) in graph
-    assert (P["robert"], FHKB.hasThirdCousin, P["brian"]) in graph
+    assert (P["peter"], KIN.hasHalfSibling, P["ada"]) in graph
+    assert (P["ada"], KIN.hasSecondCousin, P["stanley"]) in graph
+    assert (P["robert"], KIN.hasFirstCousinOnceRemoved, P["margaret"]) in graph
+    assert (P["robert"], KIN.hasThirdCousin, P["brian"]) in graph
     for person in people:
-        assert graph.value(person, FHKB.birthYear) is not None
-        assert graph.value(person, FHKB.birthPlace) is not None
+        assert graph.value(person, KIN.birthYear) is not None
+        assert graph.value(person, SCHEMA.birthPlace) is not None
 
 
 def test_surnames_are_invented():
     graph = _turtle()
-    surnames = {str(o) for o in graph.objects(None, FHKB.familyName)}
+    surnames = {str(o) for o in graph.objects(None, SCHEMA.familyName)}
     assert surnames == {
         "Quillfeather", "Brackenridge", "Ottercombe", "Marchbank", "Thistlewood", "Pennywhistle",
         "Hollowmere", "Gorsewick", "Ashcombe", "Tamberlane", "Larkworthy", "Crumbleholme",

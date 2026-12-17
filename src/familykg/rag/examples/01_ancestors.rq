@@ -2,15 +2,16 @@
 # Returns child-parent rows so the app can draw the tree. The test on ?child
 # is a FILTER, not a BIND inside a UNION branch: a nested group cannot see
 # ?person from the outer VALUES (SPARQL evaluates groups bottom-up).
-PREFIX fhkb: <https://w3id.org/family-graph/fhkb/>
+PREFIX schema: <https://schema.org/>
+PREFIX kin: <https://w3id.org/family-graph/kin/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT DISTINCT ?child ?childLabel ?parent ?parentLabel ?parentBirthYear WHERE {
   VALUES ?person { <https://w3id.org/family-graph/id/EXAMPLE-JANE> }
-  ?child fhkb:hasParent ?parent .
-  FILTER(?child = ?person || EXISTS { ?person fhkb:hasAncestor ?child })
+  ?child schema:parent ?parent .
+  FILTER(?child = ?person || EXISTS { ?person kin:hasAncestor ?child })
   ?child rdfs:label ?childLabel .
   ?parent rdfs:label ?parentLabel .
-  OPTIONAL { ?parent fhkb:birthYear ?parentBirthYear }
+  OPTIONAL { ?parent kin:birthYear ?parentBirthYear }
 }
 ORDER BY ?parentBirthYear
 LIMIT 200

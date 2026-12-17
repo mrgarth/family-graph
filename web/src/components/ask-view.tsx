@@ -18,13 +18,14 @@ const EXAMPLES = [
   "Who is the oldest living descendant of Thomas Quillfeather born 1841?",
 ];
 
-const STARTER = `PREFIX fhkb: <https://w3id.org/family-graph/fhkb/>
+const STARTER = `PREFIX schema: <https://schema.org/>
+PREFIX kin: <https://w3id.org/family-graph/kin/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?person ?label ?birthYear WHERE {
-  ?person a fhkb:Person ;
+  ?person a schema:Person ;
           rdfs:label ?label .
-  OPTIONAL { ?person fhkb:birthYear ?birthYear }
+  OPTIONAL { ?person kin:birthYear ?birthYear }
 }
 ORDER BY ?birthYear
 LIMIT 50

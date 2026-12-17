@@ -1,14 +1,14 @@
 # SHACL shapes for base facts: what a person and a marriage may carry.
 #
-# Derived from fhkb.ttl. Import (Turtle) and the editor check data against
+# Derived from kin.ttl and align.ttl. Import (Turtle) and the editor check data against
 # these shapes with pySHACL before anything is written. The data checked is
 # the base facts (parentage, spouses, sex, names, dates and places), before
-# materialization, so the shapes use hasFather / hasMother, never hasParent.
+# materialization, so the shapes use kin:hasFather / kin:hasMother, never schema:parent.
 #
 # Every constraint carries an sh:message written for a person, not a parser:
 # the app puts the person's label in front of it.
 
-@prefix fhkb: <https://w3id.org/family-graph/fhkb/> .
+@prefix kin: <https://w3id.org/family-graph/kin/> .
 @prefix shapes: <https://w3id.org/family-graph/shapes/> .
 @prefix schema: <https://schema.org/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -21,15 +21,18 @@ shapes: a owl:Ontology ;
     rdfs:label "Family graph shapes" ;
     rdfs:comment "SHACL shapes for people and marriages in base facts." ;
     sh:declare [
-        sh:prefix "fhkb" ;
-        sh:namespace "https://w3id.org/family-graph/fhkb/"^^xsd:anyURI
+        sh:prefix "kin" ;
+        sh:namespace "https://w3id.org/family-graph/kin/"^^xsd:anyURI
+    ] , [
+        sh:prefix "schema" ;
+        sh:namespace "https://schema.org/"^^xsd:anyURI
     ] .
 
 # --- Person ---------------------------------------------------------------
 
 shapes:PersonShape a sh:NodeShape ;
     rdfs:label "person" ;
-    sh:targetClass fhkb:Person, fhkb:Man, fhkb:Woman ;
+    sh:targetClass schema:Person, kin:Man, kin:Woman ;
     sh:property shapes:personLabel,
         shapes:personGivenName,
         shapes:personFamilyName,
@@ -37,9 +40,11 @@ shapes:PersonShape a sh:NodeShape ;
         shapes:personFather,
         shapes:personMother,
         shapes:personSpouse,
+        shapes:personBirthDatePhrase,
         shapes:personBirthDate,
         shapes:personBirthYear,
         shapes:personBirthPlace,
+        shapes:personDeathDatePhrase,
         shapes:personDeathDate,
         shapes:personDeathYear,
         shapes:personDeathPlace,
@@ -49,6 +54,8 @@ shapes:PersonShape a sh:NodeShape ;
         shapes:motherNotMale,
         shapes:parentBornBeforeChild,
         shapes:diesAfterBirth,
+        shapes:birthDateHasPhrase,
+        shapes:deathDateHasPhrase,
         shapes:notOwnSpouse .
 
 shapes:personLabel a sh:PropertyShape ;
@@ -60,83 +67,97 @@ shapes:personLabel a sh:PropertyShape ;
     sh:message "needs exactly one display name (rdfs:label) as plain text" .
 
 shapes:personGivenName a sh:PropertyShape ;
-    sh:path fhkb:givenName ;
+    sh:path schema:givenName ;
     sh:name "given name" ;
     sh:maxCount 1 ;
     sh:datatype xsd:string ;
     sh:message "may have at most one given name, as plain text" .
 
 shapes:personFamilyName a sh:PropertyShape ;
-    sh:path fhkb:familyName ;
+    sh:path schema:familyName ;
     sh:name "family name" ;
     sh:maxCount 1 ;
     sh:datatype xsd:string ;
     sh:message "may have at most one family name, as plain text" .
 
 shapes:personSex a sh:PropertyShape ;
-    sh:path fhkb:hasSex ;
+    sh:path kin:hasSex ;
     sh:name "sex" ;
     sh:maxCount 1 ;
-    sh:in ( fhkb:male fhkb:female ) ;
-    sh:message "sex must be fhkb:male or fhkb:female, and recorded at most once" .
+    sh:in ( kin:male kin:female ) ;
+    sh:message "sex must be kin:male or kin:female, and recorded at most once" .
 
 shapes:personFather a sh:PropertyShape ;
-    sh:path fhkb:hasFather ;
+    sh:path kin:hasFather ;
     sh:name "father" ;
     sh:maxCount 1 ;
-    sh:class fhkb:Person ;
-    sh:message "may have at most one father, and the father must be a fhkb:Person in the file" .
+    sh:class schema:Person ;
+    sh:message "may have at most one father, and the father must be a schema:Person in the file" .
 
 shapes:personMother a sh:PropertyShape ;
-    sh:path fhkb:hasMother ;
+    sh:path kin:hasMother ;
     sh:name "mother" ;
     sh:maxCount 1 ;
-    sh:class fhkb:Person ;
-    sh:message "may have at most one mother, and the mother must be a fhkb:Person in the file" .
+    sh:class schema:Person ;
+    sh:message "may have at most one mother, and the mother must be a schema:Person in the file" .
 
 shapes:personSpouse a sh:PropertyShape ;
-    sh:path fhkb:hasSpouse ;
+    sh:path schema:spouse ;
     sh:name "spouse" ;
-    sh:class fhkb:Person ;
-    sh:message "a spouse must be a fhkb:Person in the file" .
+    sh:class schema:Person ;
+    sh:message "a spouse must be a schema:Person in the file" .
 
-shapes:personBirthDate a sh:PropertyShape ;
-    sh:path fhkb:birthDate ;
+shapes:personBirthDatePhrase a sh:PropertyShape ;
+    sh:path kin:birthDatePhrase ;
     sh:name "birth date" ;
     sh:maxCount 1 ;
     sh:datatype xsd:string ;
     sh:message "may have at most one birth date, as text (for example \"12 Mar 1841\")" .
 
+shapes:personBirthDate a sh:PropertyShape ;
+    sh:path schema:birthDate ;
+    sh:name "exact birth date" ;
+    sh:maxCount 1 ;
+    sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gYear ] ) ;
+    sh:message "may have at most one exact birth date (schema:birthDate), as xsd:date, xsd:gYearMonth or xsd:gYear" .
+
 shapes:personBirthYear a sh:PropertyShape ;
-    sh:path fhkb:birthYear ;
+    sh:path kin:birthYear ;
     sh:name "birth year" ;
     sh:maxCount 1 ;
     sh:datatype xsd:integer ;
     sh:message "may have at most one birth year, as an xsd:integer" .
 
 shapes:personBirthPlace a sh:PropertyShape ;
-    sh:path fhkb:birthPlace ;
+    sh:path schema:birthPlace ;
     sh:name "birth place" ;
     sh:maxCount 1 ;
     sh:datatype xsd:string ;
     sh:message "may have at most one birth place, as text" .
 
-shapes:personDeathDate a sh:PropertyShape ;
-    sh:path fhkb:deathDate ;
+shapes:personDeathDatePhrase a sh:PropertyShape ;
+    sh:path kin:deathDatePhrase ;
     sh:name "death date" ;
     sh:maxCount 1 ;
     sh:datatype xsd:string ;
     sh:message "may have at most one death date, as text" .
 
+shapes:personDeathDate a sh:PropertyShape ;
+    sh:path schema:deathDate ;
+    sh:name "exact death date" ;
+    sh:maxCount 1 ;
+    sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gYear ] ) ;
+    sh:message "may have at most one exact death date (schema:deathDate), as xsd:date, xsd:gYearMonth or xsd:gYear" .
+
 shapes:personDeathYear a sh:PropertyShape ;
-    sh:path fhkb:deathYear ;
+    sh:path kin:deathYear ;
     sh:name "death year" ;
     sh:maxCount 1 ;
     sh:datatype xsd:integer ;
     sh:message "may have at most one death year, as an xsd:integer" .
 
 shapes:personDeathPlace a sh:PropertyShape ;
-    sh:path fhkb:deathPlace ;
+    sh:path schema:deathPlace ;
     sh:name "death place" ;
     sh:maxCount 1 ;
     sh:datatype xsd:string ;
@@ -153,7 +174,7 @@ shapes:notOwnAncestor a sh:SPARQLConstraint ;
     sh:prefixes shapes: ;
     sh:select """
         SELECT $this WHERE {
-            $this (fhkb:hasFather|fhkb:hasMother)+ $this .
+            $this (kin:hasFather|kin:hasMother)+ $this .
         }
     """ .
 
@@ -162,8 +183,8 @@ shapes:fatherNotFemale a sh:SPARQLConstraint ;
     sh:prefixes shapes: ;
     sh:select """
         SELECT $this ?value WHERE {
-            $this fhkb:hasFather ?value .
-            ?value fhkb:hasSex fhkb:female .
+            $this kin:hasFather ?value .
+            ?value kin:hasSex kin:female .
         }
     """ .
 
@@ -172,8 +193,8 @@ shapes:motherNotMale a sh:SPARQLConstraint ;
     sh:prefixes shapes: ;
     sh:select """
         SELECT $this ?value WHERE {
-            $this fhkb:hasMother ?value .
-            ?value fhkb:hasSex fhkb:male .
+            $this kin:hasMother ?value .
+            ?value kin:hasSex kin:male .
         }
     """ .
 
@@ -182,9 +203,9 @@ shapes:parentBornBeforeChild a sh:SPARQLConstraint ;
     sh:prefixes shapes: ;
     sh:select """
         SELECT $this ?value WHERE {
-            $this (fhkb:hasFather|fhkb:hasMother) ?value ;
-                  fhkb:birthYear ?childYear .
-            ?value fhkb:birthYear ?parentYear .
+            $this (kin:hasFather|kin:hasMother) ?value ;
+                  kin:birthYear ?childYear .
+            ?value kin:birthYear ?parentYear .
             FILTER(?parentYear >= ?childYear)
         }
     """ .
@@ -194,9 +215,31 @@ shapes:diesAfterBirth a sh:SPARQLConstraint ;
     sh:prefixes shapes: ;
     sh:select """
         SELECT $this WHERE {
-            $this fhkb:birthYear ?born ;
-                  fhkb:deathYear ?died .
+            $this kin:birthYear ?born ;
+                  kin:deathYear ?died .
             FILTER(?died < ?born)
+        }
+    """ .
+
+# An exact schema.org date is derived from the recorded phrase (D37), so it
+# never stands alone: the phrase is the fact the editor shows and edits.
+shapes:birthDateHasPhrase a sh:SPARQLConstraint ;
+    sh:message "has an exact birth date (schema:birthDate) but no recorded birth date (kin:birthDatePhrase)" ;
+    sh:prefixes shapes: ;
+    sh:select """
+        SELECT $this ?value WHERE {
+            $this schema:birthDate ?value .
+            FILTER NOT EXISTS { $this kin:birthDatePhrase ?phrase }
+        }
+    """ .
+
+shapes:deathDateHasPhrase a sh:SPARQLConstraint ;
+    sh:message "has an exact death date (schema:deathDate) but no recorded death date (kin:deathDatePhrase)" ;
+    sh:prefixes shapes: ;
+    sh:select """
+        SELECT $this ?value WHERE {
+            $this schema:deathDate ?value .
+            FILTER NOT EXISTS { $this kin:deathDatePhrase ?phrase }
         }
     """ .
 
@@ -205,7 +248,7 @@ shapes:notOwnSpouse a sh:SPARQLConstraint ;
     sh:prefixes shapes: ;
     sh:select """
         SELECT $this WHERE {
-            $this fhkb:hasSpouse $this .
+            $this schema:spouse $this .
         }
     """ .
 
@@ -213,22 +256,22 @@ shapes:notOwnSpouse a sh:SPARQLConstraint ;
 
 shapes:MarriageShape a sh:NodeShape ;
     rdfs:label "marriage" ;
-    sh:targetClass fhkb:Marriage ;
+    sh:targetClass kin:Marriage ;
     sh:property [
-        sh:path fhkb:hasPartner ;
+        sh:path kin:hasPartner ;
         sh:name "partner" ;
         sh:minCount 2 ;
         sh:maxCount 2 ;
-        sh:class fhkb:Person ;
-        sh:message "a marriage needs exactly two partners, each a fhkb:Person in the file"
+        sh:class schema:Person ;
+        sh:message "a marriage needs exactly two partners, each a schema:Person in the file"
     ] , [
-        sh:path fhkb:marriageYear ;
+        sh:path kin:marriageYear ;
         sh:name "marriage year" ;
         sh:maxCount 1 ;
         sh:datatype xsd:integer ;
         sh:message "a marriage may have at most one marriage year, as an xsd:integer"
     ] , [
-        sh:path fhkb:marriageDate ;
+        sh:path kin:marriageDate ;
         sh:name "marriage date" ;
         sh:maxCount 1 ;
         sh:datatype xsd:string ;

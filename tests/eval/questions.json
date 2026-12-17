@@ -9,7 +9,7 @@
           "Stanley Crumbleholme"
         ]
       },
-      "oracle": "SELECT ?label WHERE { ?x a fhkb:Person ; rdfs:label ?label . FILTER(app:isKin(?x, person:I402100000126, \"second cousin\")) }"
+      "oracle": "SELECT ?label WHERE { ?x a schema:Person ; rdfs:label ?label . FILTER(app:isKin(?x, person:I402100000126, \"second cousin\")) }"
     },
     {
       "id": "how-related-third",
@@ -29,7 +29,7 @@
           "Edith Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000101 fhkb:isGrandparentOf ?x . ?x rdfs:label ?label ; fhkb:birthPlace ?p . FILTER(CONTAINS(?p, \"Fernhollow\")) }"
+      "oracle": "SELECT ?label WHERE { person:I402100000101 kin:isGrandparentOf ?x . ?x rdfs:label ?label ; schema:birthPlace ?p . FILTER(CONTAINS(?p, \"Fernhollow\")) }"
     },
     {
       "id": "married-twice",
@@ -40,7 +40,7 @@
           "Arthur Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { ?m a fhkb:Marriage ; fhkb:hasPartner ?x . ?x rdfs:label ?label } GROUP BY ?x ?label HAVING(COUNT(?m) > 1)"
+      "oracle": "SELECT ?label WHERE { ?m a kin:Marriage ; kin:hasPartner ?x . ?x rdfs:label ?label } GROUP BY ?x ?label HAVING(COUNT(?m) > 1)"
     },
     {
       "id": "oldest-living-descendant",
@@ -60,7 +60,7 @@
           "Leonard Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000128 fhkb:hasHalfSibling ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000128 kin:hasHalfSibling ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "children",
@@ -71,7 +71,7 @@
           "Mabel Pennywhistle"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000107 fhkb:isParentOf ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000107 schema:children ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "grandfather",
@@ -81,7 +81,7 @@
           "Arthur Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000140 fhkb:hasGrandfather ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000140 kin:hasGrandfather ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "birthplace",
@@ -109,7 +109,7 @@
           "Catherine Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000136 fhkb:hasFirstCousin ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000136 kin:hasFirstCousin ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "half-cousin-yes",
@@ -135,7 +135,7 @@
           "William Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000130 fhkb:hasGreatAuntOrUncle ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000130 kin:hasGreatAuntOrUncle ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "born-in-country",
@@ -148,7 +148,7 @@
           "Emily Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { ?x fhkb:birthPlace ?p ; rdfs:label ?label . FILTER(CONTAINS(?p, \"Australia\")) }"
+      "oracle": "SELECT ?label WHERE { ?x schema:birthPlace ?p ; rdfs:label ?label . FILTER(CONTAINS(?p, \"Australia\")) }"
     },
     {
       "id": "died-in-town",
@@ -163,7 +163,7 @@
           "Gladys Fernsby"
         ]
       },
-      "oracle": "SELECT ?label WHERE { ?x fhkb:deathPlace ?p ; rdfs:label ?label . FILTER(CONTAINS(?p, \"Port Ellery\")) }"
+      "oracle": "SELECT ?label WHERE { ?x schema:deathPlace ?p ; rdfs:label ?label . FILTER(CONTAINS(?p, \"Port Ellery\")) }"
     },
     {
       "id": "born-before",
@@ -176,7 +176,7 @@
           "Sarah Thistlewood"
         ]
       },
-      "oracle": "SELECT ?label WHERE { ?x fhkb:birthYear ?y ; rdfs:label ?label . FILTER(?y < 1850) }"
+      "oracle": "SELECT ?label WHERE { ?x kin:birthYear ?y ; rdfs:label ?label . FILTER(?y < 1850) }"
     },
     {
       "id": "parents",
@@ -187,7 +187,7 @@
           "Sarah Thistlewood"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000110 fhkb:hasParent ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000110 schema:parent ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "spouses",
@@ -198,7 +198,7 @@
           "Ruth Tamberlane"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000115 fhkb:hasSpouse ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000115 schema:spouse ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "nickname-mother",
@@ -208,7 +208,7 @@
           "Ada Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000136 fhkb:hasMother ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000136 kin:hasMother ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "descendants",
@@ -227,7 +227,7 @@
           "Emily Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000106 fhkb:isAncestorOf ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000106 kin:isAncestorOf ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "how-related-half",
@@ -246,7 +246,7 @@
           "Ada Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000127 fhkb:hasSibling ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000127 kin:hasFullSibling ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "count-children",
@@ -273,7 +273,7 @@
           "Hannah Brackenridge"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000139 fhkb:hasAncestor ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000139 kin:hasAncestor ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "surname-living",
@@ -286,7 +286,7 @@
           "Emily Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { ?x fhkb:familyName \"Quillfeather\" ; rdfs:label ?label . FILTER NOT EXISTS { ?x fhkb:deathDate ?d } }"
+      "oracle": "SELECT ?label WHERE { ?x schema:familyName \"Quillfeather\" ; rdfs:label ?label . FILTER NOT EXISTS { ?x kin:deathDatePhrase ?d } }"
     },
     {
       "id": "older-than",
@@ -303,7 +303,7 @@
           "Doris Wrenfield"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000119 fhkb:hasSpouse ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000119 schema:spouse ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "grandchildren-after",
@@ -315,7 +315,7 @@
           "Emily Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000115 fhkb:isGrandparentOf ?x . ?x rdfs:label ?label ; fhkb:birthYear ?y . FILTER(?y > 1950) }"
+      "oracle": "SELECT ?label WHERE { person:I402100000115 kin:isGrandparentOf ?x . ?x rdfs:label ?label ; kin:birthYear ?y . FILTER(?y > 1950) }"
     },
     {
       "id": "nieces-nephews",
@@ -327,7 +327,7 @@
           "Peter Quillfeather"
         ]
       },
-      "oracle": "SELECT ?label WHERE { person:I402100000116 fhkb:hasNieceOrNephew ?x . ?x rdfs:label ?label }"
+      "oracle": "SELECT ?label WHERE { person:I402100000116 kin:hasNieceOrNephew ?x . ?x rdfs:label ?label }"
     },
     {
       "id": "marriage-year",

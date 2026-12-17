@@ -36,12 +36,6 @@ export function ExploreView({ version, onOpenPerson }: { version?: number; onOpe
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4">
-      <p className="shrink-0 text-xs text-muted-foreground">
-        The whole graph. Drag to pan, scroll to zoom. On a card, the chips add
-        or hide a branch from that person: ♂ / ♀ male or female line, ↔ siblings,
-        dots children or descendants. − isolates that person. Expand all shows
-        everyone. Double-click a person to edit them.
-      </p>
       <div className="relative min-h-[24rem] flex-1">
         {state.status === "loading" ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
         {state.status === "offline" ? (

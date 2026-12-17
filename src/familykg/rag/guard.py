@@ -20,7 +20,7 @@ from rdflib.plugins.sparql.parser import parseQuery, parseUpdate
 from rdflib.plugins.sparql.parserutils import CompValue
 from rdflib.plugins.sparql.sparql import Query
 
-from familykg.ns import APP, FHKB, PERSON, SCHEMA
+from familykg.ns import APP, KIN, PERSON, SCHEMA
 
 DEFAULT_LIMIT = 200
 MAX_LIMIT = 1000
@@ -34,10 +34,10 @@ ALLOWED = {
 }
 
 INIT_NS = {
-    "fhkb": FHKB,
+    "schema": SCHEMA,
+    "kin": KIN,
     "person": PERSON,
     "app": APP,
-    "schema": SCHEMA,
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
     "xsd": "http://www.w3.org/2001/XMLSchema#",

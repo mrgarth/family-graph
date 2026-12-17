@@ -34,20 +34,27 @@ You can also edit `.env` directly; `.env.example` lists the settings.
 On a fresh install the **Family tree** tab says there is no data yet and offers two buttons:
 
 - **Load test data** loads the Quillfeathers: 40 invented people over five generations, with remarriages, half-siblings and cousins of several degrees. Nobody in it is real.
-- **Import a file** opens the **Import** tab.
+- **Import a file** opens the **Data** tab.
 
-To get your tree out of Ancestry as a GEDCOM file:
+On the **Data** tab you can import:
+
+- GEDCOM files exported from Ancestry (`.ged`)
+- Turtle files (`.ttl`) that use this app's family-relations ontology (exported by this app)
+
+An import replaces the current family tree. The current data is backed up first (in `user-data/backups/`), and your hand edits from the Edit tab are kept. Turtle imports are checked against the rules in `ontology/shapes.ttl` first: if, say, someone has two fathers or is born before their parent, the file is refused and each problem is listed.
+
+To get a GEDCOM out of Ancestry:
 
 1. Sign in to Ancestry and open your tree.
 2. Open the tree-name menu at the top left and choose **Tree settings**.
 3. Under **Manage your tree**, choose **Export tree**. When Ancestry has prepared it, click **Download your GEDCOM file**.
-4. In the app, open **Import**, choose that `.ged` file and click **Import**.
-
-An import **replaces** the current tree. The previous data is backed up first (in `user-data/backups/`), and the changes you made on the Edit tab are kept. You can also import a Turtle (`.ttl`) file written for this app's ontology. It is checked against the rules in `ontology/shapes.ttl` first: if, say, someone has two fathers or is born before their parent, the file is refused and each problem is listed.
+4. In the app, open **Data**, choose that `.ged` file and click **Import**.
 
 ### 3. Explore
 
-The **Family tree** tab draws everyone as a chart. Couples sit side by side and children hang from the small dot below them. Drag to move, scroll to zoom, and use the small chips on each card to show or hide that person's ancestors, descendants or siblings. **Double-click** a person to edit them.
+The **Family tree** tab draws everyone as a chart. Couples sit side by side and children hang from the small dot below them. Drag to move, scroll to zoom, and use the small chips on each card to show or hide that person's parents or all their ancestors (dots above the card), children or all descendants (dots below), or siblings. **Double-click** a person to edit them. The **Controls** box in the corner lists every control; click its heading to hide it.
+
+**Layout** switches between **generations** (one row per generation, counted back from people born 2010-2030) and **absolute** (each card's height is its birth year; a year guessed from relatives is marked *estimated*).
 
 ### 4. Edit
 
@@ -69,6 +76,10 @@ Type a question on the **Ask** tab. If a name matches more than one person, the 
 | `.env` | Your model settings and API key. |
 
 `user-data/` and `.env` are ignored by git, so they are never committed. To keep your data somewhere else, set `FAMILYKG_DATA_DIR=/path/to/folder` in `.env` or before `./start.sh`.
+
+## Share your tree
+
+On the **Data** tab, click **Export** to download the current family as one Turtle file (`family-tree-YYYY-MM-DD.ttl`). The file holds your imported facts plus hand edits, with no derived relationships. The other person opens this app, goes to **Data**, chooses that `.ttl` file and clicks **Import**. From the command line: `familykg export` (or `familykg export --out path.ttl`), then `familykg import path.ttl` on their machine.
 
 ## Privacy
 
@@ -101,14 +112,14 @@ The family chart is drawn with [GoJS](https://gojs.net) by Northwoods Software. 
 
 ## How it works (technical)
 
-**The model.** People, parentage, marriages, names, dates and places are RDF, described by a small OWL ontology in `ontology/fhkb.ttl` that follows the idea of the [Family History Knowledge Base](https://oboacademy.github.io/obook/tutorial/fhkb/): assert parentage and sex, and infer the rest. It stays inside OWL 2 RL so that [reasonable](https://github.com/gtfierro/reasonable) can materialize it: inverses, sub-properties, transitive ancestors, symmetric spouses and siblings, and property chains (grandparent, aunt and uncle, first, second and third cousin, first cousin once removed, in-laws). Full and half siblings are asserted by a guarded rule so that no one becomes their own sibling. `ontology/vocabulary.ttl` holds the kinship words as SKOS concepts, and `ontology/shapes.ttl` holds the SHACL rules that imports and edits must pass ([pySHACL](https://github.com/RDFLib/pySHACL)).
+**The model.** People, parentage, marriages, names, dates and places are RDF. Where [schema.org](https://schema.org) already has the term, the data uses it: `schema:Person`, given and family names, birth and death places, exact birth and death dates, `schema:parent`, `schema:children`, `schema:sibling` and `schema:spouse`. Everything else is this project's own small OWL vocabulary, `ontology/kin.ttl` ("Family Graph kinship terms", namespace `https://w3id.org/family-graph/kin/`, prefix `kin:`): father and mother, ancestors, full and half siblings, the property chains, sex, the marriage node, GEDCOM bookkeeping, dates as recorded (`kin:birthDatePhrase`) and the years read from them (`kin:birthYear`). `ontology/align.ttl` holds the few axioms this project states about the schema.org terms (for example that `schema:children` is the inverse of `schema:parent` and that `kin:hasFather` is a kind of `schema:parent`) and `skos:closeMatch` links to GA4GH KIN, Wikidata, FOAF and BIO; [why these choices](docs/design/base-ontology.md). The kinship vocabulary is inspired by the Family History Knowledge Base (FHKB) of Robert Stevens, Margaret Stevens, Nicolas Matentzoglu and Simon Jupp ([tutorial](https://oboacademy.github.io/obook/tutorial/fhkb/); [Stevens and Stevens, OWLED 2008](https://ceur-ws.org/Vol-432/owled2008eu_submission_29.pdf)), and reuses its pattern (assert parentage and sex, infer the rest) and many of its property names, but not its file or IRIs; it is not the published FHKB. It differs where the published FHKB, which is OWL 2 DL with symmetric and transitive siblinghood, would make people their own siblings: it stays inside OWL 2 RL so that [reasonable](https://github.com/gtfierro/reasonable) can materialize it: inverses, sub-properties, transitive ancestors, symmetric spouses and siblings. It also declares property chains (grandparent, aunt and uncle, first, second and third cousin, first and second cousin once removed, in-laws); reasonable 0.4 does not apply `owl:propertyChainAxiom`, so the app's materializer applies them. The reasoner loop repeats until a pass adds nothing. If it is still running after 10 seconds, the command line asks whether to continue, and the web app shows the same question with Continue and Stop; Stop leaves the previous inferred relationships in place. Full and half siblings come from the guarded rule in `ontology/rules/siblings.rq`: two different people, the same two recorded parents for a full sibling, exactly one shared parent for a half sibling, and brother or sister from the sibling's recorded sex, so that no one becomes their own sibling. `ontology/vocabulary.ttl` holds the kinship words as SKOS concepts, and `ontology/shapes.ttl` holds the SHACL rules that imports and edits must pass ([pySHACL](https://github.com/RDFLib/pySHACL)).
 
 **Edits** are a patch on the imported facts: `edits.ttl` holds added triples plus `app:Retraction` statements (standard RDF reification) naming imported triples that no longer apply. The graph you see is `(base − retractions) ∪ additions`, plus what the reasoner derives.
 
 **Questions (GraphRAG).** `src/familykg/rag/` answers in stages, each shown in the UI and logged:
 
 1. **Entity resolution.** People named in the question are found in an alias index built from the graph (names, nicknames, name variants such as Bill for William), with fuzzy matching for misspellings and a nearby birth year to tell two people apart. If several people match, you choose.
-2. **Ontology-grounded text-to-SPARQL.** The model receives a summary of the ontology read from the graph (labels, comments, domains and ranges, inverses, property chains), the kinship vocabulary, the resolved people as `VALUES` bindings, and a few example queries (`src/familykg/rag/examples/`). It writes one SELECT, ASK or CONSTRUCT query. Two SPARQL extension functions, `app:kinship(?a, ?b)` and `app:isKin(?a, ?b, "second cousin once removed")`, name relationships that no property chain covers.
+2. **Ontology-grounded text-to-SPARQL.** The model receives a summary of the ontology read from the graph (labels, comments, domains and ranges, inverses, property chains), the kinship vocabulary, the resolved people as `VALUES` bindings, and a few example queries (`src/familykg/rag/examples/`). It writes one SELECT, ASK or CONSTRUCT query. Two SPARQL extension functions, `app:kinship(?a, ?b)` and `app:isKin(?a, ?b, "third cousin once removed")`, name relationships that no property chain covers. [Why functions, and what else was considered](docs/design/kinship-functions.md).
 3. **Guardrails.** The query is parsed with rdflib; anything but SELECT, CONSTRUCT, ASK or DESCRIBE is refused, as are `SERVICE` and `FROM`; a `LIMIT` is enforced on the query algebra; it runs read-only, and a query still running after 20 seconds is stopped. A parse error, refusal or empty result goes back to the model, at most twice.
 4. **Subgraph fallback.** If no query works, a two-step neighbourhood of the people named is serialised as Turtle and the model answers from that, saying so. If the question names no one, there is no fallback: the app says it could not answer rather than send the whole tree.
 5. **Answer.** The model writes a short answer from the result rows only.
@@ -125,7 +136,7 @@ The family chart is drawn with [GoJS](https://gojs.net) by Northwoods Software. 
 | `sample-data/` | The fictional sample family as an Ancestry-style GEDCOM and as Turtle (made by `scripts/make_sample_data.py`; a test checks both give the same graph) |
 | `tests/` | `pytest` tests; those marked `llm` call the model and are skipped when no key is set |
 
-**Command line** (inside `.venv`): `familykg load-sample`, `familykg import family.ged`, `familykg materialize`, `familykg backup`, `familykg eval`, `familykg serve`. Run the tests with `.venv/bin/python -m pip install -e ".[dev]"` and then `.venv/bin/python -m pytest`.
+**Command line** (inside `.venv`): `familykg load-sample`, `familykg import family.ged`, `familykg export`, `familykg materialize`, `familykg backup`, `familykg eval`, `familykg serve`. Run the tests with `.venv/bin/python -m pip install -e ".[dev]"` and then `.venv/bin/python -m pytest`; the web unit tests run with `npm test` in `web/` (Node.js 22.18 or newer).
 
 ## Licence
 

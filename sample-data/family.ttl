@@ -4,895 +4,965 @@
 # Base facts only: parentage, spouses, sex, names, nicknames, dates, places.
 # Siblings, cousins and ancestors are derived by `familykg materialize`.
 
-@prefix fhkb: <https://w3id.org/family-graph/fhkb/> .
+@prefix schema: <https://schema.org/> .
+@prefix kin: <https://w3id.org/family-graph/kin/> .
 @prefix person: <https://w3id.org/family-graph/id/> .
 @prefix app: <https://w3id.org/family-graph/app/> .
 @prefix edit: <https://w3id.org/family-graph/edit/> .
-@prefix schema: <https://schema.org/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 person:F1
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Thomas Quillfeather (1841) and Hannah Brackenridge (1844)" ;
-    fhkb:gedcomId "F1" ;
-    fhkb:hasPartner person:I402100000101 ;
-    fhkb:hasPartner person:I402100000102 ;
-    fhkb:marriageDate "10 Jun 1865" ;
-    fhkb:marriagePlace "Wexmoor, Northshire, England" ;
-    fhkb:marriageYear "1865"^^xsd:integer .
+    kin:gedcomId "F1" ;
+    kin:hasPartner person:I402100000101 ;
+    kin:hasPartner person:I402100000102 ;
+    kin:marriageDate "10 Jun 1865" ;
+    kin:marriagePlace "Wexmoor, Northshire, England" ;
+    kin:marriageYear "1865"^^xsd:integer .
 
 person:F10
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Ernest Larkworthy (1890) and Edith Quillfeather (1895)" ;
-    fhkb:gedcomId "F10" ;
-    fhkb:hasPartner person:I402100000116 ;
-    fhkb:hasPartner person:I402100000123 ;
-    fhkb:marriageDate "1918" ;
-    fhkb:marriagePlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:marriageYear "1918"^^xsd:integer .
+    kin:gedcomId "F10" ;
+    kin:hasPartner person:I402100000116 ;
+    kin:hasPartner person:I402100000123 ;
+    kin:marriageDate "1918" ;
+    kin:marriagePlace "Gannet Ridge, Ontario, Canada" ;
+    kin:marriageYear "1918"^^xsd:integer .
 
 person:F11
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Albert Crumbleholme (1891) and Mabel Pennywhistle (1893)" ;
-    fhkb:gedcomId "F11" ;
-    fhkb:hasPartner person:I402100000118 ;
-    fhkb:hasPartner person:I402100000124 ;
-    fhkb:marriageDate "1916" ;
-    fhkb:marriagePlace "Wexmoor, Northshire, England" ;
-    fhkb:marriageYear "1916"^^xsd:integer .
+    kin:gedcomId "F11" ;
+    kin:hasPartner person:I402100000118 ;
+    kin:hasPartner person:I402100000124 ;
+    kin:marriageDate "1916" ;
+    kin:marriagePlace "Wexmoor, Northshire, England" ;
+    kin:marriageYear "1916"^^xsd:integer .
 
 person:F12
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Frederick Quillfeather (1902) and Doris Wrenfield (1904)" ;
-    fhkb:gedcomId "F12" ;
-    fhkb:hasPartner person:I402100000119 ;
-    fhkb:hasPartner person:I402100000125 ;
-    fhkb:marriageDate "1928" ;
-    fhkb:marriagePlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:marriageYear "1928"^^xsd:integer .
+    kin:gedcomId "F12" ;
+    kin:hasPartner person:I402100000119 ;
+    kin:hasPartner person:I402100000125 ;
+    kin:marriageDate "1928" ;
+    kin:marriagePlace "Brindle Cove, Nova Scotia, Canada" ;
+    kin:marriageYear "1928"^^xsd:integer .
 
 person:F13
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Norman Hazelgrove (1920) and Ada Quillfeather (1922)" ;
-    fhkb:gedcomId "F13" ;
-    fhkb:hasPartner person:I402100000126 ;
-    fhkb:hasPartner person:I402100000132 ;
-    fhkb:marriageDate "1946" ;
-    fhkb:marriagePlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:marriageYear "1946"^^xsd:integer .
+    kin:gedcomId "F13" ;
+    kin:hasPartner person:I402100000126 ;
+    kin:hasPartner person:I402100000132 ;
+    kin:marriageDate "1946" ;
+    kin:marriagePlace "Gannet Ridge, Ontario, Canada" ;
+    kin:marriageYear "1946"^^xsd:integer .
 
 person:F14
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Leonard Quillfeather (1925) and Iris Pumphrey (1928)" ;
-    fhkb:gedcomId "F14" ;
-    fhkb:hasPartner person:I402100000127 ;
-    fhkb:hasPartner person:I402100000133 ;
-    fhkb:marriageDate "1952" ;
-    fhkb:marriagePlace "Fernhollow, Ontario, Canada" ;
-    fhkb:marriageYear "1952"^^xsd:integer .
+    kin:gedcomId "F14" ;
+    kin:hasPartner person:I402100000127 ;
+    kin:hasPartner person:I402100000133 ;
+    kin:marriageDate "1952" ;
+    kin:marriagePlace "Fernhollow, Ontario, Canada" ;
+    kin:marriageYear "1952"^^xsd:integer .
 
 person:F15
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Peter Quillfeather (1936) and Helen Bramblecote (1940)" ;
-    fhkb:gedcomId "F15" ;
-    fhkb:hasPartner person:I402100000128 ;
-    fhkb:hasPartner person:I402100000134 ;
-    fhkb:marriageDate "1963" ;
-    fhkb:marriagePlace "Port Ellery, Victoria, Australia" ;
-    fhkb:marriageYear "1963"^^xsd:integer .
+    kin:gedcomId "F15" ;
+    kin:hasPartner person:I402100000128 ;
+    kin:hasPartner person:I402100000134 ;
+    kin:marriageDate "1963" ;
+    kin:marriagePlace "Port Ellery, Victoria, Australia" ;
+    kin:marriageYear "1963"^^xsd:integer .
 
 person:F16
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Stanley Crumbleholme (1918) and Gladys Fernsby (1921)" ;
-    fhkb:gedcomId "F16" ;
-    fhkb:hasPartner person:I402100000130 ;
-    fhkb:hasPartner person:I402100000135 ;
-    fhkb:marriageDate "1944" ;
-    fhkb:marriagePlace "Port Ellery, Victoria, Australia" ;
-    fhkb:marriageYear "1944"^^xsd:integer .
+    kin:gedcomId "F16" ;
+    kin:hasPartner person:I402100000130 ;
+    kin:hasPartner person:I402100000135 ;
+    kin:marriageDate "1944" ;
+    kin:marriagePlace "Port Ellery, Victoria, Australia" ;
+    kin:marriageYear "1944"^^xsd:integer .
 
 person:F2
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Thomas Quillfeather (1841) and Mary Ottercombe (1850)" ;
-    fhkb:gedcomId "F2" ;
-    fhkb:hasPartner person:I402100000101 ;
-    fhkb:hasPartner person:I402100000103 ;
-    fhkb:marriageDate "4 Sep 1874" ;
-    fhkb:marriagePlace "Wexmoor, Northshire, England" ;
-    fhkb:marriageYear "1874"^^xsd:integer .
+    kin:gedcomId "F2" ;
+    kin:hasPartner person:I402100000101 ;
+    kin:hasPartner person:I402100000103 ;
+    kin:marriageDate "4 Sep 1874" ;
+    kin:marriagePlace "Wexmoor, Northshire, England" ;
+    kin:marriageYear "1874"^^xsd:integer .
 
 person:F3
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Edmund Marchbank (1838) and Sarah Thistlewood (1842)" ;
-    fhkb:gedcomId "F3" ;
-    fhkb:hasPartner person:I402100000104 ;
-    fhkb:hasPartner person:I402100000105 ;
-    fhkb:marriageDate "1866" ;
-    fhkb:marriagePlace "Kilmorrow, Perthshire, Scotland" ;
-    fhkb:marriageYear "1866"^^xsd:integer .
+    kin:gedcomId "F3" ;
+    kin:hasPartner person:I402100000104 ;
+    kin:hasPartner person:I402100000105 ;
+    kin:marriageDate "1866" ;
+    kin:marriagePlace "Kilmorrow, Perthshire, Scotland" ;
+    kin:marriageYear "1866"^^xsd:integer .
 
 person:F4
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "William Quillfeather (1866) and Agnes Marchbank (1868)" ;
-    fhkb:gedcomId "F4" ;
-    fhkb:hasPartner person:I402100000106 ;
-    fhkb:hasPartner person:I402100000110 ;
-    fhkb:marriageDate "18 Apr 1891" ;
-    fhkb:marriagePlace "Fernhollow, Ontario, Canada" ;
-    fhkb:marriageYear "1891"^^xsd:integer .
+    kin:gedcomId "F4" ;
+    kin:hasPartner person:I402100000106 ;
+    kin:hasPartner person:I402100000110 ;
+    kin:marriageDate "18 Apr 1891" ;
+    kin:marriagePlace "Fernhollow, Ontario, Canada" ;
+    kin:marriageYear "1891"^^xsd:integer .
 
 person:F5
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "George Pennywhistle (1865) and Eliza Quillfeather (1869)" ;
-    fhkb:gedcomId "F5" ;
-    fhkb:hasPartner person:I402100000107 ;
-    fhkb:hasPartner person:I402100000112 ;
-    fhkb:marriageDate "1889" ;
-    fhkb:marriagePlace "Wexmoor, Northshire, England" ;
-    fhkb:marriageYear "1889"^^xsd:integer .
+    kin:gedcomId "F5" ;
+    kin:hasPartner person:I402100000107 ;
+    kin:hasPartner person:I402100000112 ;
+    kin:marriageDate "1889" ;
+    kin:marriagePlace "Wexmoor, Northshire, England" ;
+    kin:marriageYear "1889"^^xsd:integer .
 
 person:F6
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Thomas Quillfeather (1876) and Clara Hollowmere (1880)" ;
-    fhkb:gedcomId "F6" ;
-    fhkb:hasPartner person:I402100000108 ;
-    fhkb:hasPartner person:I402100000113 ;
-    fhkb:marriageDate "1900" ;
-    fhkb:marriagePlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:marriageYear "1900"^^xsd:integer .
+    kin:gedcomId "F6" ;
+    kin:hasPartner person:I402100000108 ;
+    kin:hasPartner person:I402100000113 ;
+    kin:marriageDate "1900" ;
+    kin:marriagePlace "Brindle Cove, Nova Scotia, Canada" ;
+    kin:marriageYear "1900"^^xsd:integer .
 
 person:F7
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Henry Marchbank (1871) and Lucy Gorsewick (1874)" ;
-    fhkb:gedcomId "F7" ;
-    fhkb:hasPartner person:I402100000111 ;
-    fhkb:hasPartner person:I402100000114 ;
-    fhkb:marriageDate "1896" ;
-    fhkb:marriagePlace "Fernhollow, Ontario, Canada" ;
-    fhkb:marriageYear "1896"^^xsd:integer .
+    kin:gedcomId "F7" ;
+    kin:hasPartner person:I402100000111 ;
+    kin:hasPartner person:I402100000114 ;
+    kin:marriageDate "1896" ;
+    kin:marriagePlace "Fernhollow, Ontario, Canada" ;
+    kin:marriageYear "1896"^^xsd:integer .
 
 person:F8
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Arthur Quillfeather (1892) and Winifred Ashcombe (1894)" ;
-    fhkb:gedcomId "F8" ;
-    fhkb:hasPartner person:I402100000115 ;
-    fhkb:hasPartner person:I402100000121 ;
-    fhkb:marriageDate "1920" ;
-    fhkb:marriagePlace "Fernhollow, Ontario, Canada" ;
-    fhkb:marriageYear "1920"^^xsd:integer .
+    kin:gedcomId "F8" ;
+    kin:hasPartner person:I402100000115 ;
+    kin:hasPartner person:I402100000121 ;
+    kin:marriageDate "1920" ;
+    kin:marriagePlace "Fernhollow, Ontario, Canada" ;
+    kin:marriageYear "1920"^^xsd:integer .
 
 person:F9
-    rdf:type fhkb:Marriage ;
+    rdf:type kin:Marriage ;
     rdfs:label "Arthur Quillfeather (1892) and Ruth Tamberlane (1905)" ;
-    fhkb:gedcomId "F9" ;
-    fhkb:hasPartner person:I402100000115 ;
-    fhkb:hasPartner person:I402100000122 ;
-    fhkb:marriageDate "1934" ;
-    fhkb:marriagePlace "Fernhollow, Ontario, Canada" ;
-    fhkb:marriageYear "1934"^^xsd:integer .
+    kin:gedcomId "F9" ;
+    kin:hasPartner person:I402100000115 ;
+    kin:hasPartner person:I402100000122 ;
+    kin:marriageDate "1934" ;
+    kin:marriagePlace "Fernhollow, Ontario, Canada" ;
+    kin:marriageYear "1934"^^xsd:integer .
 
 person:I402100000101
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Thomas Quillfeather (1841)" ;
-    fhkb:birthDate "12 Mar 1841" ;
-    fhkb:birthPlace "Wexmoor, Northshire, England" ;
-    fhkb:birthYear "1841"^^xsd:integer ;
-    fhkb:deathDate "3 Nov 1910" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "1910"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000101" ;
-    fhkb:gedcomName "Thomas /Quillfeather/" ;
-    fhkb:givenName "Thomas" ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000102 ;
-    fhkb:hasSpouse person:I402100000103 .
+    kin:birthDatePhrase "12 Mar 1841" ;
+    kin:birthYear "1841"^^xsd:integer ;
+    kin:deathDatePhrase "3 Nov 1910" ;
+    kin:deathYear "1910"^^xsd:integer ;
+    kin:gedcomId "I402100000101" ;
+    kin:gedcomName "Thomas /Quillfeather/" ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1841-03-12"^^xsd:date ;
+    schema:birthPlace "Wexmoor, Northshire, England" ;
+    schema:deathDate "1910-11-03"^^xsd:date ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Thomas" ;
+    schema:spouse person:I402100000102 ;
+    schema:spouse person:I402100000103 .
 
 person:I402100000102
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Hannah Brackenridge (1844)" ;
-    fhkb:birthDate "1844" ;
-    fhkb:birthPlace "Ashbury Vale, Northshire, England" ;
-    fhkb:birthYear "1844"^^xsd:integer ;
-    fhkb:deathDate "14 Feb 1872" ;
-    fhkb:deathPlace "Wexmoor, Northshire, England" ;
-    fhkb:deathYear "1872"^^xsd:integer ;
-    fhkb:familyName "Brackenridge" ;
-    fhkb:gedcomId "I402100000102" ;
-    fhkb:gedcomName "Hannah /Brackenridge/" ;
-    fhkb:givenName "Hannah" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1844" ;
+    kin:birthYear "1844"^^xsd:integer ;
+    kin:deathDatePhrase "14 Feb 1872" ;
+    kin:deathYear "1872"^^xsd:integer ;
+    kin:gedcomId "I402100000102" ;
+    kin:gedcomName "Hannah /Brackenridge/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1844"^^xsd:gYear ;
+    schema:birthPlace "Ashbury Vale, Northshire, England" ;
+    schema:deathDate "1872-02-14"^^xsd:date ;
+    schema:deathPlace "Wexmoor, Northshire, England" ;
+    schema:familyName "Brackenridge" ;
+    schema:givenName "Hannah" .
 
 person:I402100000103
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Mary Ottercombe (1850)" ;
-    fhkb:birthDate "ABT 1850" ;
-    fhkb:birthPlace "Wexmoor, Northshire, England" ;
-    fhkb:birthYear "1850"^^xsd:integer ;
-    fhkb:deathDate "22 Jun 1925" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "1925"^^xsd:integer ;
-    fhkb:familyName "Ottercombe" ;
-    fhkb:gedcomId "I402100000103" ;
-    fhkb:gedcomName "Mary /Ottercombe/" ;
-    fhkb:givenName "Mary" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "ABT 1850" ;
+    kin:birthYear "1850"^^xsd:integer ;
+    kin:deathDatePhrase "22 Jun 1925" ;
+    kin:deathYear "1925"^^xsd:integer ;
+    kin:gedcomId "I402100000103" ;
+    kin:gedcomName "Mary /Ottercombe/" ;
+    kin:hasSex kin:female ;
+    schema:birthPlace "Wexmoor, Northshire, England" ;
+    schema:deathDate "1925-06-22"^^xsd:date ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Ottercombe" ;
+    schema:givenName "Mary" .
 
 person:I402100000104
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Edmund Marchbank (1838)" ;
-    fhkb:birthDate "ABT 1838" ;
-    fhkb:birthPlace "Kilmorrow, Perthshire, Scotland" ;
-    fhkb:birthYear "1838"^^xsd:integer ;
-    fhkb:deathDate "9 Jan 1899" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "1899"^^xsd:integer ;
-    fhkb:familyName "Marchbank" ;
-    fhkb:gedcomId "I402100000104" ;
-    fhkb:gedcomName "Edmund /Marchbank/" ;
-    fhkb:givenName "Edmund" ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000105 .
+    kin:birthDatePhrase "ABT 1838" ;
+    kin:birthYear "1838"^^xsd:integer ;
+    kin:deathDatePhrase "9 Jan 1899" ;
+    kin:deathYear "1899"^^xsd:integer ;
+    kin:gedcomId "I402100000104" ;
+    kin:gedcomName "Edmund /Marchbank/" ;
+    kin:hasSex kin:male ;
+    schema:birthPlace "Kilmorrow, Perthshire, Scotland" ;
+    schema:deathDate "1899-01-09"^^xsd:date ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Marchbank" ;
+    schema:givenName "Edmund" ;
+    schema:spouse person:I402100000105 .
 
 person:I402100000105
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Sarah Thistlewood (1842)" ;
-    fhkb:birthDate "5 Apr 1842" ;
-    fhkb:birthPlace "Kilmorrow, Perthshire, Scotland" ;
-    fhkb:birthYear "1842"^^xsd:integer ;
-    fhkb:deathDate "17 Aug 1915" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "1915"^^xsd:integer ;
-    fhkb:familyName "Thistlewood" ;
-    fhkb:gedcomId "I402100000105" ;
-    fhkb:gedcomName "Sarah /Thistlewood/" ;
-    fhkb:givenName "Sarah" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "5 Apr 1842" ;
+    kin:birthYear "1842"^^xsd:integer ;
+    kin:deathDatePhrase "17 Aug 1915" ;
+    kin:deathYear "1915"^^xsd:integer ;
+    kin:gedcomId "I402100000105" ;
+    kin:gedcomName "Sarah /Thistlewood/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1842-04-05"^^xsd:date ;
+    schema:birthPlace "Kilmorrow, Perthshire, Scotland" ;
+    schema:deathDate "1915-08-17"^^xsd:date ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Thistlewood" ;
+    schema:givenName "Sarah" .
 
 person:I402100000106
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "William Quillfeather (1866)" ;
-    fhkb:birthDate "2 Jul 1866" ;
-    fhkb:birthPlace "Wexmoor, Northshire, England" ;
-    fhkb:birthYear "1866"^^xsd:integer ;
-    fhkb:deathDate "30 Sep 1940" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "1940"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000106" ;
-    fhkb:gedcomName "William /Quillfeather/" ;
-    fhkb:givenName "William" ;
-    fhkb:hasFather person:I402100000101 ;
-    fhkb:hasMother person:I402100000102 ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000110 .
+    kin:birthDatePhrase "2 Jul 1866" ;
+    kin:birthYear "1866"^^xsd:integer ;
+    kin:deathDatePhrase "30 Sep 1940" ;
+    kin:deathYear "1940"^^xsd:integer ;
+    kin:gedcomId "I402100000106" ;
+    kin:gedcomName "William /Quillfeather/" ;
+    kin:hasFather person:I402100000101 ;
+    kin:hasMother person:I402100000102 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1866-07-02"^^xsd:date ;
+    schema:birthPlace "Wexmoor, Northshire, England" ;
+    schema:deathDate "1940-09-30"^^xsd:date ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "William" ;
+    schema:spouse person:I402100000110 .
 
 person:I402100000107
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Eliza Quillfeather (1869)" ;
-    fhkb:birthDate "19 Oct 1869" ;
-    fhkb:birthPlace "Wexmoor, Northshire, England" ;
-    fhkb:birthYear "1869"^^xsd:integer ;
-    fhkb:deathDate "8 Dec 1951" ;
-    fhkb:deathPlace "Wexmoor, Northshire, England" ;
-    fhkb:deathYear "1951"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000107" ;
-    fhkb:gedcomName "Eliza /Quillfeather/" ;
-    fhkb:givenName "Eliza" ;
-    fhkb:hasFather person:I402100000101 ;
-    fhkb:hasMother person:I402100000102 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "19 Oct 1869" ;
+    kin:birthYear "1869"^^xsd:integer ;
+    kin:deathDatePhrase "8 Dec 1951" ;
+    kin:deathYear "1951"^^xsd:integer ;
+    kin:gedcomId "I402100000107" ;
+    kin:gedcomName "Eliza /Quillfeather/" ;
+    kin:hasFather person:I402100000101 ;
+    kin:hasMother person:I402100000102 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1869-10-19"^^xsd:date ;
+    schema:birthPlace "Wexmoor, Northshire, England" ;
+    schema:deathDate "1951-12-08"^^xsd:date ;
+    schema:deathPlace "Wexmoor, Northshire, England" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Eliza" .
 
 person:I402100000108
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Thomas Quillfeather (1876)" ;
-    fhkb:birthDate "11 May 1876" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1876"^^xsd:integer ;
-    fhkb:deathDate "1950" ;
-    fhkb:deathPlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:deathYear "1950"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000108" ;
-    fhkb:gedcomName "Thomas /Quillfeather/" ;
-    fhkb:givenName "Thomas" ;
-    fhkb:hasFather person:I402100000101 ;
-    fhkb:hasMother person:I402100000103 ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000113 ;
-    schema:alternateName "Tom" .
+    kin:birthDatePhrase "11 May 1876" ;
+    kin:birthYear "1876"^^xsd:integer ;
+    kin:deathDatePhrase "1950" ;
+    kin:deathYear "1950"^^xsd:integer ;
+    kin:gedcomId "I402100000108" ;
+    kin:gedcomName "Thomas /Quillfeather/" ;
+    kin:hasFather person:I402100000101 ;
+    kin:hasMother person:I402100000103 ;
+    kin:hasSex kin:male ;
+    schema:alternateName "Tom" ;
+    schema:birthDate "1876-05-11"^^xsd:date ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "1950"^^xsd:gYear ;
+    schema:deathPlace "Brindle Cove, Nova Scotia, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Thomas" ;
+    schema:spouse person:I402100000113 .
 
 person:I402100000109
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Florence Quillfeather (1879)" ;
-    fhkb:birthDate "27 Jan 1879" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1879"^^xsd:integer ;
-    fhkb:deathDate "4 Apr 1962" ;
-    fhkb:deathPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:deathYear "1962"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000109" ;
-    fhkb:gedcomName "Florence /Quillfeather/" ;
-    fhkb:givenName "Florence" ;
-    fhkb:hasFather person:I402100000101 ;
-    fhkb:hasMother person:I402100000103 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "27 Jan 1879" ;
+    kin:birthYear "1879"^^xsd:integer ;
+    kin:deathDatePhrase "4 Apr 1962" ;
+    kin:deathYear "1962"^^xsd:integer ;
+    kin:gedcomId "I402100000109" ;
+    kin:gedcomName "Florence /Quillfeather/" ;
+    kin:hasFather person:I402100000101 ;
+    kin:hasMother person:I402100000103 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1879-01-27"^^xsd:date ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "1962-04-04"^^xsd:date ;
+    schema:deathPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Florence" .
 
 person:I402100000110
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Agnes Marchbank (1868)" ;
-    fhkb:birthDate "15 Aug 1868" ;
-    fhkb:birthPlace "Kilmorrow, Perthshire, Scotland" ;
-    fhkb:birthYear "1868"^^xsd:integer ;
-    fhkb:deathDate "1944" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "1944"^^xsd:integer ;
-    fhkb:familyName "Marchbank" ;
-    fhkb:gedcomId "I402100000110" ;
-    fhkb:gedcomName "Agnes /Marchbank/" ;
-    fhkb:givenName "Agnes" ;
-    fhkb:hasFather person:I402100000104 ;
-    fhkb:hasMother person:I402100000105 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "15 Aug 1868" ;
+    kin:birthYear "1868"^^xsd:integer ;
+    kin:deathDatePhrase "1944" ;
+    kin:deathYear "1944"^^xsd:integer ;
+    kin:gedcomId "I402100000110" ;
+    kin:gedcomName "Agnes /Marchbank/" ;
+    kin:hasFather person:I402100000104 ;
+    kin:hasMother person:I402100000105 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1868-08-15"^^xsd:date ;
+    schema:birthPlace "Kilmorrow, Perthshire, Scotland" ;
+    schema:deathDate "1944"^^xsd:gYear ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Marchbank" ;
+    schema:givenName "Agnes" .
 
 person:I402100000111
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Henry Marchbank (1871)" ;
-    fhkb:birthDate "3 Mar 1871" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1871"^^xsd:integer ;
-    fhkb:deathDate "1930" ;
-    fhkb:deathPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:deathYear "1930"^^xsd:integer ;
-    fhkb:familyName "Marchbank" ;
-    fhkb:gedcomId "I402100000111" ;
-    fhkb:gedcomName "Henry /Marchbank/" ;
-    fhkb:givenName "Henry" ;
-    fhkb:hasFather person:I402100000104 ;
-    fhkb:hasMother person:I402100000105 ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000114 .
+    kin:birthDatePhrase "3 Mar 1871" ;
+    kin:birthYear "1871"^^xsd:integer ;
+    kin:deathDatePhrase "1930" ;
+    kin:deathYear "1930"^^xsd:integer ;
+    kin:gedcomId "I402100000111" ;
+    kin:gedcomName "Henry /Marchbank/" ;
+    kin:hasFather person:I402100000104 ;
+    kin:hasMother person:I402100000105 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1871-03-03"^^xsd:date ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "1930"^^xsd:gYear ;
+    schema:deathPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Marchbank" ;
+    schema:givenName "Henry" ;
+    schema:spouse person:I402100000114 .
 
 person:I402100000112
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "George Pennywhistle (1865)" ;
-    fhkb:birthDate "1865" ;
-    fhkb:birthPlace "Ashbury Vale, Northshire, England" ;
-    fhkb:birthYear "1865"^^xsd:integer ;
-    fhkb:deathDate "12 Jan 1920" ;
-    fhkb:deathPlace "Wexmoor, Northshire, England" ;
-    fhkb:deathYear "1920"^^xsd:integer ;
-    fhkb:familyName "Pennywhistle" ;
-    fhkb:gedcomId "I402100000112" ;
-    fhkb:gedcomName "George /Pennywhistle/" ;
-    fhkb:givenName "George" ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000107 .
+    kin:birthDatePhrase "1865" ;
+    kin:birthYear "1865"^^xsd:integer ;
+    kin:deathDatePhrase "12 Jan 1920" ;
+    kin:deathYear "1920"^^xsd:integer ;
+    kin:gedcomId "I402100000112" ;
+    kin:gedcomName "George /Pennywhistle/" ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1865"^^xsd:gYear ;
+    schema:birthPlace "Ashbury Vale, Northshire, England" ;
+    schema:deathDate "1920-01-12"^^xsd:date ;
+    schema:deathPlace "Wexmoor, Northshire, England" ;
+    schema:familyName "Pennywhistle" ;
+    schema:givenName "George" ;
+    schema:spouse person:I402100000107 .
 
 person:I402100000113
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Clara Hollowmere (1880)" ;
-    fhkb:birthDate "6 Jun 1880" ;
-    fhkb:birthPlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:birthYear "1880"^^xsd:integer ;
-    fhkb:deathDate "1958" ;
-    fhkb:deathPlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:deathYear "1958"^^xsd:integer ;
-    fhkb:familyName "Hollowmere" ;
-    fhkb:gedcomId "I402100000113" ;
-    fhkb:gedcomName "Clara /Hollowmere/" ;
-    fhkb:givenName "Clara" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "6 Jun 1880" ;
+    kin:birthYear "1880"^^xsd:integer ;
+    kin:deathDatePhrase "1958" ;
+    kin:deathYear "1958"^^xsd:integer ;
+    kin:gedcomId "I402100000113" ;
+    kin:gedcomName "Clara /Hollowmere/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1880-06-06"^^xsd:date ;
+    schema:birthPlace "Brindle Cove, Nova Scotia, Canada" ;
+    schema:deathDate "1958"^^xsd:gYear ;
+    schema:deathPlace "Brindle Cove, Nova Scotia, Canada" ;
+    schema:familyName "Hollowmere" ;
+    schema:givenName "Clara" .
 
 person:I402100000114
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Lucy Gorsewick (1874)" ;
-    fhkb:birthDate "1874" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1874"^^xsd:integer ;
-    fhkb:deathDate "1933" ;
-    fhkb:deathPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:deathYear "1933"^^xsd:integer ;
-    fhkb:familyName "Gorsewick" ;
-    fhkb:gedcomId "I402100000114" ;
-    fhkb:gedcomName "Lucy /Gorsewick/" ;
-    fhkb:givenName "Lucy" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1874" ;
+    kin:birthYear "1874"^^xsd:integer ;
+    kin:deathDatePhrase "1933" ;
+    kin:deathYear "1933"^^xsd:integer ;
+    kin:gedcomId "I402100000114" ;
+    kin:gedcomName "Lucy /Gorsewick/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1874"^^xsd:gYear ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "1933"^^xsd:gYear ;
+    schema:deathPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Gorsewick" ;
+    schema:givenName "Lucy" .
 
 person:I402100000115
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Arthur Quillfeather (1892)" ;
-    fhkb:birthDate "14 Feb 1892" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1892"^^xsd:integer ;
-    fhkb:deathDate "1968" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "1968"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000115" ;
-    fhkb:gedcomName "Arthur /Quillfeather/" ;
-    fhkb:givenName "Arthur" ;
-    fhkb:hasFather person:I402100000106 ;
-    fhkb:hasMother person:I402100000110 ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000121 ;
-    fhkb:hasSpouse person:I402100000122 .
+    kin:birthDatePhrase "14 Feb 1892" ;
+    kin:birthYear "1892"^^xsd:integer ;
+    kin:deathDatePhrase "1968" ;
+    kin:deathYear "1968"^^xsd:integer ;
+    kin:gedcomId "I402100000115" ;
+    kin:gedcomName "Arthur /Quillfeather/" ;
+    kin:hasFather person:I402100000106 ;
+    kin:hasMother person:I402100000110 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1892-02-14"^^xsd:date ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "1968"^^xsd:gYear ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Arthur" ;
+    schema:spouse person:I402100000121 ;
+    schema:spouse person:I402100000122 .
 
 person:I402100000116
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Edith Quillfeather (1895)" ;
-    fhkb:birthDate "30 Nov 1895" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1895"^^xsd:integer ;
-    fhkb:deathDate "2 Mar 1990" ;
-    fhkb:deathPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:deathYear "1990"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000116" ;
-    fhkb:gedcomName "Edith /Quillfeather/" ;
-    fhkb:givenName "Edith" ;
-    fhkb:hasFather person:I402100000106 ;
-    fhkb:hasMother person:I402100000110 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "30 Nov 1895" ;
+    kin:birthYear "1895"^^xsd:integer ;
+    kin:deathDatePhrase "2 Mar 1990" ;
+    kin:deathYear "1990"^^xsd:integer ;
+    kin:gedcomId "I402100000116" ;
+    kin:gedcomName "Edith /Quillfeather/" ;
+    kin:hasFather person:I402100000106 ;
+    kin:hasMother person:I402100000110 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1895-11-30"^^xsd:date ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "1990-03-02"^^xsd:date ;
+    schema:deathPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Edith" .
 
 person:I402100000117
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Walter Pennywhistle (1890)" ;
-    fhkb:birthDate "1890" ;
-    fhkb:birthPlace "Wexmoor, Northshire, England" ;
-    fhkb:birthYear "1890"^^xsd:integer ;
-    fhkb:deathDate "1 Jul 1916" ;
-    fhkb:deathYear "1916"^^xsd:integer ;
-    fhkb:familyName "Pennywhistle" ;
-    fhkb:gedcomId "I402100000117" ;
-    fhkb:gedcomName "Walter /Pennywhistle/" ;
-    fhkb:givenName "Walter" ;
-    fhkb:hasFather person:I402100000112 ;
-    fhkb:hasMother person:I402100000107 ;
-    fhkb:hasSex fhkb:male .
+    kin:birthDatePhrase "1890" ;
+    kin:birthYear "1890"^^xsd:integer ;
+    kin:deathDatePhrase "1 Jul 1916" ;
+    kin:deathYear "1916"^^xsd:integer ;
+    kin:gedcomId "I402100000117" ;
+    kin:gedcomName "Walter /Pennywhistle/" ;
+    kin:hasFather person:I402100000112 ;
+    kin:hasMother person:I402100000107 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1890"^^xsd:gYear ;
+    schema:birthPlace "Wexmoor, Northshire, England" ;
+    schema:deathDate "1916-07-01"^^xsd:date ;
+    schema:familyName "Pennywhistle" ;
+    schema:givenName "Walter" .
 
 person:I402100000118
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Mabel Pennywhistle (1893)" ;
-    fhkb:birthDate "22 Feb 1893" ;
-    fhkb:birthPlace "Wexmoor, Northshire, England" ;
-    fhkb:birthYear "1893"^^xsd:integer ;
-    fhkb:deathDate "1975" ;
-    fhkb:deathPlace "Wexmoor, Northshire, England" ;
-    fhkb:deathYear "1975"^^xsd:integer ;
-    fhkb:familyName "Pennywhistle" ;
-    fhkb:gedcomId "I402100000118" ;
-    fhkb:gedcomName "Mabel /Pennywhistle/" ;
-    fhkb:givenName "Mabel" ;
-    fhkb:hasFather person:I402100000112 ;
-    fhkb:hasMother person:I402100000107 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "22 Feb 1893" ;
+    kin:birthYear "1893"^^xsd:integer ;
+    kin:deathDatePhrase "1975" ;
+    kin:deathYear "1975"^^xsd:integer ;
+    kin:gedcomId "I402100000118" ;
+    kin:gedcomName "Mabel /Pennywhistle/" ;
+    kin:hasFather person:I402100000112 ;
+    kin:hasMother person:I402100000107 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1893-02-22"^^xsd:date ;
+    schema:birthPlace "Wexmoor, Northshire, England" ;
+    schema:deathDate "1975"^^xsd:gYear ;
+    schema:deathPlace "Wexmoor, Northshire, England" ;
+    schema:familyName "Pennywhistle" ;
+    schema:givenName "Mabel" .
 
 person:I402100000119
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Frederick Quillfeather (1902)" ;
-    fhkb:birthDate "9 Sep 1902" ;
-    fhkb:birthPlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:birthYear "1902"^^xsd:integer ;
-    fhkb:deathDate "1979" ;
-    fhkb:deathPlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:deathYear "1979"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000119" ;
-    fhkb:gedcomName "Frederick /Quillfeather/" ;
-    fhkb:givenName "Frederick" ;
-    fhkb:hasFather person:I402100000108 ;
-    fhkb:hasMother person:I402100000113 ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000125 ;
-    schema:alternateName "Fred" .
+    kin:birthDatePhrase "9 Sep 1902" ;
+    kin:birthYear "1902"^^xsd:integer ;
+    kin:deathDatePhrase "1979" ;
+    kin:deathYear "1979"^^xsd:integer ;
+    kin:gedcomId "I402100000119" ;
+    kin:gedcomName "Frederick /Quillfeather/" ;
+    kin:hasFather person:I402100000108 ;
+    kin:hasMother person:I402100000113 ;
+    kin:hasSex kin:male ;
+    schema:alternateName "Fred" ;
+    schema:birthDate "1902-09-09"^^xsd:date ;
+    schema:birthPlace "Brindle Cove, Nova Scotia, Canada" ;
+    schema:deathDate "1979"^^xsd:gYear ;
+    schema:deathPlace "Brindle Cove, Nova Scotia, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Frederick" ;
+    schema:spouse person:I402100000125 .
 
 person:I402100000120
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Harold Marchbank (1898)" ;
-    fhkb:birthDate "1898" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1898"^^xsd:integer ;
-    fhkb:deathDate "1970" ;
-    fhkb:deathPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:deathYear "1970"^^xsd:integer ;
-    fhkb:familyName "Marchbank" ;
-    fhkb:gedcomId "I402100000120" ;
-    fhkb:gedcomName "Harold /Marchbank/" ;
-    fhkb:givenName "Harold" ;
-    fhkb:hasFather person:I402100000111 ;
-    fhkb:hasMother person:I402100000114 ;
-    fhkb:hasSex fhkb:male .
+    kin:birthDatePhrase "1898" ;
+    kin:birthYear "1898"^^xsd:integer ;
+    kin:deathDatePhrase "1970" ;
+    kin:deathYear "1970"^^xsd:integer ;
+    kin:gedcomId "I402100000120" ;
+    kin:gedcomName "Harold /Marchbank/" ;
+    kin:hasFather person:I402100000111 ;
+    kin:hasMother person:I402100000114 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1898"^^xsd:gYear ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "1970"^^xsd:gYear ;
+    schema:deathPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Marchbank" ;
+    schema:givenName "Harold" .
 
 person:I402100000121
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Winifred Ashcombe (1894)" ;
-    fhkb:birthDate "1894" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1894"^^xsd:integer ;
-    fhkb:deathDate "1932" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "1932"^^xsd:integer ;
-    fhkb:familyName "Ashcombe" ;
-    fhkb:gedcomId "I402100000121" ;
-    fhkb:gedcomName "Winifred /Ashcombe/" ;
-    fhkb:givenName "Winifred" ;
-    fhkb:hasSex fhkb:female ;
-    schema:alternateName "Winnie" .
+    kin:birthDatePhrase "1894" ;
+    kin:birthYear "1894"^^xsd:integer ;
+    kin:deathDatePhrase "1932" ;
+    kin:deathYear "1932"^^xsd:integer ;
+    kin:gedcomId "I402100000121" ;
+    kin:gedcomName "Winifred /Ashcombe/" ;
+    kin:hasSex kin:female ;
+    schema:alternateName "Winnie" ;
+    schema:birthDate "1894"^^xsd:gYear ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "1932"^^xsd:gYear ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Ashcombe" ;
+    schema:givenName "Winifred" .
 
 person:I402100000122
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Ruth Tamberlane (1905)" ;
-    fhkb:birthDate "1905" ;
-    fhkb:birthPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:birthYear "1905"^^xsd:integer ;
-    fhkb:deathDate "2001" ;
-    fhkb:deathPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:deathYear "2001"^^xsd:integer ;
-    fhkb:familyName "Tamberlane" ;
-    fhkb:gedcomId "I402100000122" ;
-    fhkb:gedcomName "Ruth /Tamberlane/" ;
-    fhkb:givenName "Ruth" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1905" ;
+    kin:birthYear "1905"^^xsd:integer ;
+    kin:deathDatePhrase "2001" ;
+    kin:deathYear "2001"^^xsd:integer ;
+    kin:gedcomId "I402100000122" ;
+    kin:gedcomName "Ruth /Tamberlane/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1905"^^xsd:gYear ;
+    schema:birthPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:deathDate "2001"^^xsd:gYear ;
+    schema:deathPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:familyName "Tamberlane" ;
+    schema:givenName "Ruth" .
 
 person:I402100000123
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Ernest Larkworthy (1890)" ;
-    fhkb:birthDate "1890" ;
-    fhkb:birthPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:birthYear "1890"^^xsd:integer ;
-    fhkb:deathDate "1960" ;
-    fhkb:deathPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:deathYear "1960"^^xsd:integer ;
-    fhkb:familyName "Larkworthy" ;
-    fhkb:gedcomId "I402100000123" ;
-    fhkb:gedcomName "Ernest /Larkworthy/" ;
-    fhkb:givenName "Ernest" ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000116 .
+    kin:birthDatePhrase "1890" ;
+    kin:birthYear "1890"^^xsd:integer ;
+    kin:deathDatePhrase "1960" ;
+    kin:deathYear "1960"^^xsd:integer ;
+    kin:gedcomId "I402100000123" ;
+    kin:gedcomName "Ernest /Larkworthy/" ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1890"^^xsd:gYear ;
+    schema:birthPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:deathDate "1960"^^xsd:gYear ;
+    schema:deathPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:familyName "Larkworthy" ;
+    schema:givenName "Ernest" ;
+    schema:spouse person:I402100000116 .
 
 person:I402100000124
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Albert Crumbleholme (1891)" ;
-    fhkb:birthDate "1891" ;
-    fhkb:birthPlace "Ashbury Vale, Northshire, England" ;
-    fhkb:birthYear "1891"^^xsd:integer ;
-    fhkb:deathDate "1965" ;
-    fhkb:deathPlace "Wexmoor, Northshire, England" ;
-    fhkb:deathYear "1965"^^xsd:integer ;
-    fhkb:familyName "Crumbleholme" ;
-    fhkb:gedcomId "I402100000124" ;
-    fhkb:gedcomName "Albert /Crumbleholme/" ;
-    fhkb:givenName "Albert" ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000118 ;
-    schema:alternateName "Bert" .
+    kin:birthDatePhrase "1891" ;
+    kin:birthYear "1891"^^xsd:integer ;
+    kin:deathDatePhrase "1965" ;
+    kin:deathYear "1965"^^xsd:integer ;
+    kin:gedcomId "I402100000124" ;
+    kin:gedcomName "Albert /Crumbleholme/" ;
+    kin:hasSex kin:male ;
+    schema:alternateName "Bert" ;
+    schema:birthDate "1891"^^xsd:gYear ;
+    schema:birthPlace "Ashbury Vale, Northshire, England" ;
+    schema:deathDate "1965"^^xsd:gYear ;
+    schema:deathPlace "Wexmoor, Northshire, England" ;
+    schema:familyName "Crumbleholme" ;
+    schema:givenName "Albert" ;
+    schema:spouse person:I402100000118 .
 
 person:I402100000125
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Doris Wrenfield (1904)" ;
-    fhkb:birthDate "1904" ;
-    fhkb:birthPlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:birthYear "1904"^^xsd:integer ;
-    fhkb:deathDate "1999" ;
-    fhkb:deathPlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:deathYear "1999"^^xsd:integer ;
-    fhkb:familyName "Wrenfield" ;
-    fhkb:gedcomId "I402100000125" ;
-    fhkb:gedcomName "Doris /Wrenfield/" ;
-    fhkb:givenName "Doris" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1904" ;
+    kin:birthYear "1904"^^xsd:integer ;
+    kin:deathDatePhrase "1999" ;
+    kin:deathYear "1999"^^xsd:integer ;
+    kin:gedcomId "I402100000125" ;
+    kin:gedcomName "Doris /Wrenfield/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1904"^^xsd:gYear ;
+    schema:birthPlace "Brindle Cove, Nova Scotia, Canada" ;
+    schema:deathDate "1999"^^xsd:gYear ;
+    schema:deathPlace "Brindle Cove, Nova Scotia, Canada" ;
+    schema:familyName "Wrenfield" ;
+    schema:givenName "Doris" .
 
 person:I402100000126
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Ada Quillfeather (1922)" ;
-    fhkb:birthDate "7 Jan 1922" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1922"^^xsd:integer ;
-    fhkb:deathDate "2015" ;
-    fhkb:deathPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:deathYear "2015"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000126" ;
-    fhkb:gedcomName "Ada /Quillfeather/" ;
-    fhkb:givenName "Ada" ;
-    fhkb:hasFather person:I402100000115 ;
-    fhkb:hasMother person:I402100000121 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "7 Jan 1922" ;
+    kin:birthYear "1922"^^xsd:integer ;
+    kin:deathDatePhrase "2015" ;
+    kin:deathYear "2015"^^xsd:integer ;
+    kin:gedcomId "I402100000126" ;
+    kin:gedcomName "Ada /Quillfeather/" ;
+    kin:hasFather person:I402100000115 ;
+    kin:hasMother person:I402100000121 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1922-01-07"^^xsd:date ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "2015"^^xsd:gYear ;
+    schema:deathPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Ada" .
 
 person:I402100000127
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Leonard Quillfeather (1925)" ;
-    fhkb:birthDate "1925" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1925"^^xsd:integer ;
-    fhkb:deathDate "2009" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "2009"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000127" ;
-    fhkb:gedcomName "Leonard /Quillfeather/" ;
-    fhkb:givenName "Leonard" ;
-    fhkb:hasFather person:I402100000115 ;
-    fhkb:hasMother person:I402100000121 ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000133 .
+    kin:birthDatePhrase "1925" ;
+    kin:birthYear "1925"^^xsd:integer ;
+    kin:deathDatePhrase "2009" ;
+    kin:deathYear "2009"^^xsd:integer ;
+    kin:gedcomId "I402100000127" ;
+    kin:gedcomName "Leonard /Quillfeather/" ;
+    kin:hasFather person:I402100000115 ;
+    kin:hasMother person:I402100000121 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1925"^^xsd:gYear ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "2009"^^xsd:gYear ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Leonard" ;
+    schema:spouse person:I402100000133 .
 
 person:I402100000128
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Peter Quillfeather (1936)" ;
-    fhkb:birthDate "18 Mar 1936" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1936"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000128" ;
-    fhkb:gedcomName "Peter /Quillfeather/" ;
-    fhkb:givenName "Peter" ;
-    fhkb:hasFather person:I402100000115 ;
-    fhkb:hasMother person:I402100000122 ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000134 .
+    kin:birthDatePhrase "18 Mar 1936" ;
+    kin:birthYear "1936"^^xsd:integer ;
+    kin:gedcomId "I402100000128" ;
+    kin:gedcomName "Peter /Quillfeather/" ;
+    kin:hasFather person:I402100000115 ;
+    kin:hasMother person:I402100000122 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1936-03-18"^^xsd:date ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Peter" ;
+    schema:spouse person:I402100000134 .
 
 person:I402100000129
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Margaret Larkworthy (1920)" ;
-    fhkb:birthDate "1920" ;
-    fhkb:birthPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:birthYear "1920"^^xsd:integer ;
-    fhkb:deathDate "2010" ;
-    fhkb:deathPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:deathYear "2010"^^xsd:integer ;
-    fhkb:familyName "Larkworthy" ;
-    fhkb:gedcomId "I402100000129" ;
-    fhkb:gedcomName "Margaret /Larkworthy/" ;
-    fhkb:givenName "Margaret" ;
-    fhkb:hasFather person:I402100000123 ;
-    fhkb:hasMother person:I402100000116 ;
-    fhkb:hasSex fhkb:female ;
-    schema:alternateName "Peggy" .
+    kin:birthDatePhrase "1920" ;
+    kin:birthYear "1920"^^xsd:integer ;
+    kin:deathDatePhrase "2010" ;
+    kin:deathYear "2010"^^xsd:integer ;
+    kin:gedcomId "I402100000129" ;
+    kin:gedcomName "Margaret /Larkworthy/" ;
+    kin:hasFather person:I402100000123 ;
+    kin:hasMother person:I402100000116 ;
+    kin:hasSex kin:female ;
+    schema:alternateName "Peggy" ;
+    schema:birthDate "1920"^^xsd:gYear ;
+    schema:birthPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:deathDate "2010"^^xsd:gYear ;
+    schema:deathPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:familyName "Larkworthy" ;
+    schema:givenName "Margaret" .
 
 person:I402100000130
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Stanley Crumbleholme (1918)" ;
-    fhkb:birthDate "1918" ;
-    fhkb:birthPlace "Wexmoor, Northshire, England" ;
-    fhkb:birthYear "1918"^^xsd:integer ;
-    fhkb:deathDate "1990" ;
-    fhkb:deathPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:deathYear "1990"^^xsd:integer ;
-    fhkb:familyName "Crumbleholme" ;
-    fhkb:gedcomId "I402100000130" ;
-    fhkb:gedcomName "Stanley /Crumbleholme/" ;
-    fhkb:givenName "Stanley" ;
-    fhkb:hasFather person:I402100000124 ;
-    fhkb:hasMother person:I402100000118 ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000135 .
+    kin:birthDatePhrase "1918" ;
+    kin:birthYear "1918"^^xsd:integer ;
+    kin:deathDatePhrase "1990" ;
+    kin:deathYear "1990"^^xsd:integer ;
+    kin:gedcomId "I402100000130" ;
+    kin:gedcomName "Stanley /Crumbleholme/" ;
+    kin:hasFather person:I402100000124 ;
+    kin:hasMother person:I402100000118 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1918"^^xsd:gYear ;
+    schema:birthPlace "Wexmoor, Northshire, England" ;
+    schema:deathDate "1990"^^xsd:gYear ;
+    schema:deathPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Crumbleholme" ;
+    schema:givenName "Stanley" ;
+    schema:spouse person:I402100000135 .
 
 person:I402100000131
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Joan Quillfeather (1930)" ;
-    fhkb:birthDate "1930" ;
-    fhkb:birthPlace "Brindle Cove, Nova Scotia, Canada" ;
-    fhkb:birthYear "1930"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000131" ;
-    fhkb:gedcomName "Joan /Quillfeather/" ;
-    fhkb:givenName "Joan" ;
-    fhkb:hasFather person:I402100000119 ;
-    fhkb:hasMother person:I402100000125 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1930" ;
+    kin:birthYear "1930"^^xsd:integer ;
+    kin:gedcomId "I402100000131" ;
+    kin:gedcomName "Joan /Quillfeather/" ;
+    kin:hasFather person:I402100000119 ;
+    kin:hasMother person:I402100000125 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1930"^^xsd:gYear ;
+    schema:birthPlace "Brindle Cove, Nova Scotia, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Joan" .
 
 person:I402100000132
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Norman Hazelgrove (1920)" ;
-    fhkb:birthDate "1920" ;
-    fhkb:birthPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:birthYear "1920"^^xsd:integer ;
-    fhkb:deathDate "1999" ;
-    fhkb:deathPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:deathYear "1999"^^xsd:integer ;
-    fhkb:familyName "Hazelgrove" ;
-    fhkb:gedcomId "I402100000132" ;
-    fhkb:gedcomName "Norman /Hazelgrove/" ;
-    fhkb:givenName "Norman" ;
-    fhkb:hasSex fhkb:male ;
-    fhkb:hasSpouse person:I402100000126 .
+    kin:birthDatePhrase "1920" ;
+    kin:birthYear "1920"^^xsd:integer ;
+    kin:deathDatePhrase "1999" ;
+    kin:deathYear "1999"^^xsd:integer ;
+    kin:gedcomId "I402100000132" ;
+    kin:gedcomName "Norman /Hazelgrove/" ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1920"^^xsd:gYear ;
+    schema:birthPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:deathDate "1999"^^xsd:gYear ;
+    schema:deathPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:familyName "Hazelgrove" ;
+    schema:givenName "Norman" ;
+    schema:spouse person:I402100000126 .
 
 person:I402100000133
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Iris Pumphrey (1928)" ;
-    fhkb:birthDate "1928" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1928"^^xsd:integer ;
-    fhkb:deathDate "2020" ;
-    fhkb:deathPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:deathYear "2020"^^xsd:integer ;
-    fhkb:familyName "Pumphrey" ;
-    fhkb:gedcomId "I402100000133" ;
-    fhkb:gedcomName "Iris /Pumphrey/" ;
-    fhkb:givenName "Iris" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1928" ;
+    kin:birthYear "1928"^^xsd:integer ;
+    kin:deathDatePhrase "2020" ;
+    kin:deathYear "2020"^^xsd:integer ;
+    kin:gedcomId "I402100000133" ;
+    kin:gedcomName "Iris /Pumphrey/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1928"^^xsd:gYear ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:deathDate "2020"^^xsd:gYear ;
+    schema:deathPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Pumphrey" ;
+    schema:givenName "Iris" .
 
 person:I402100000134
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Helen Bramblecote (1940)" ;
-    fhkb:birthDate "1940" ;
-    fhkb:birthPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:birthYear "1940"^^xsd:integer ;
-    fhkb:familyName "Bramblecote" ;
-    fhkb:gedcomId "I402100000134" ;
-    fhkb:gedcomName "Helen /Bramblecote/" ;
-    fhkb:givenName "Helen" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1940" ;
+    kin:birthYear "1940"^^xsd:integer ;
+    kin:gedcomId "I402100000134" ;
+    kin:gedcomName "Helen /Bramblecote/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1940"^^xsd:gYear ;
+    schema:birthPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Bramblecote" ;
+    schema:givenName "Helen" .
 
 person:I402100000135
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Gladys Fernsby (1921)" ;
-    fhkb:birthDate "1921" ;
-    fhkb:birthPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:birthYear "1921"^^xsd:integer ;
-    fhkb:deathDate "2005" ;
-    fhkb:deathPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:deathYear "2005"^^xsd:integer ;
-    fhkb:familyName "Fernsby" ;
-    fhkb:gedcomId "I402100000135" ;
-    fhkb:gedcomName "Gladys /Fernsby/" ;
-    fhkb:givenName "Gladys" ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1921" ;
+    kin:birthYear "1921"^^xsd:integer ;
+    kin:deathDatePhrase "2005" ;
+    kin:deathYear "2005"^^xsd:integer ;
+    kin:gedcomId "I402100000135" ;
+    kin:gedcomName "Gladys /Fernsby/" ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1921"^^xsd:gYear ;
+    schema:birthPlace "Port Ellery, Victoria, Australia" ;
+    schema:deathDate "2005"^^xsd:gYear ;
+    schema:deathPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Fernsby" ;
+    schema:givenName "Gladys" .
 
 person:I402100000136
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Robert Hazelgrove (1948)" ;
-    fhkb:birthDate "1948" ;
-    fhkb:birthPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:birthYear "1948"^^xsd:integer ;
-    fhkb:familyName "Hazelgrove" ;
-    fhkb:gedcomId "I402100000136" ;
-    fhkb:gedcomName "Robert /Hazelgrove/" ;
-    fhkb:givenName "Robert" ;
-    fhkb:hasFather person:I402100000132 ;
-    fhkb:hasMother person:I402100000126 ;
-    fhkb:hasSex fhkb:male ;
-    schema:alternateName "Bob" .
+    kin:birthDatePhrase "1948" ;
+    kin:birthYear "1948"^^xsd:integer ;
+    kin:gedcomId "I402100000136" ;
+    kin:gedcomName "Robert /Hazelgrove/" ;
+    kin:hasFather person:I402100000132 ;
+    kin:hasMother person:I402100000126 ;
+    kin:hasSex kin:male ;
+    schema:alternateName "Bob" ;
+    schema:birthDate "1948"^^xsd:gYear ;
+    schema:birthPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:familyName "Hazelgrove" ;
+    schema:givenName "Robert" .
 
 person:I402100000137
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Susan Hazelgrove (1951)" ;
-    fhkb:birthDate "1951" ;
-    fhkb:birthPlace "Gannet Ridge, Ontario, Canada" ;
-    fhkb:birthYear "1951"^^xsd:integer ;
-    fhkb:familyName "Hazelgrove" ;
-    fhkb:gedcomId "I402100000137" ;
-    fhkb:gedcomName "Susan /Hazelgrove/" ;
-    fhkb:givenName "Susan" ;
-    fhkb:hasFather person:I402100000132 ;
-    fhkb:hasMother person:I402100000126 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1951" ;
+    kin:birthYear "1951"^^xsd:integer ;
+    kin:gedcomId "I402100000137" ;
+    kin:gedcomName "Susan /Hazelgrove/" ;
+    kin:hasFather person:I402100000132 ;
+    kin:hasMother person:I402100000126 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1951"^^xsd:gYear ;
+    schema:birthPlace "Gannet Ridge, Ontario, Canada" ;
+    schema:familyName "Hazelgrove" ;
+    schema:givenName "Susan" .
 
 person:I402100000138
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Catherine Quillfeather (1955)" ;
-    fhkb:birthDate "1955" ;
-    fhkb:birthPlace "Fernhollow, Ontario, Canada" ;
-    fhkb:birthYear "1955"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000138" ;
-    fhkb:gedcomName "Catherine /Quillfeather/" ;
-    fhkb:givenName "Catherine" ;
-    fhkb:hasFather person:I402100000127 ;
-    fhkb:hasMother person:I402100000133 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1955" ;
+    kin:birthYear "1955"^^xsd:integer ;
+    kin:gedcomId "I402100000138" ;
+    kin:gedcomName "Catherine /Quillfeather/" ;
+    kin:hasFather person:I402100000127 ;
+    kin:hasMother person:I402100000133 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1955"^^xsd:gYear ;
+    schema:birthPlace "Fernhollow, Ontario, Canada" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Catherine" .
 
 person:I402100000139
-    rdf:type fhkb:Man ;
-    rdf:type fhkb:Person ;
+    rdf:type kin:Man ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Brian Crumbleholme (1945)" ;
-    fhkb:birthDate "1945" ;
-    fhkb:birthPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:birthYear "1945"^^xsd:integer ;
-    fhkb:familyName "Crumbleholme" ;
-    fhkb:gedcomId "I402100000139" ;
-    fhkb:gedcomName "Brian /Crumbleholme/" ;
-    fhkb:givenName "Brian" ;
-    fhkb:hasFather person:I402100000130 ;
-    fhkb:hasMother person:I402100000135 ;
-    fhkb:hasSex fhkb:male .
+    kin:birthDatePhrase "1945" ;
+    kin:birthYear "1945"^^xsd:integer ;
+    kin:gedcomId "I402100000139" ;
+    kin:gedcomName "Brian /Crumbleholme/" ;
+    kin:hasFather person:I402100000130 ;
+    kin:hasMother person:I402100000135 ;
+    kin:hasSex kin:male ;
+    schema:birthDate "1945"^^xsd:gYear ;
+    schema:birthPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Crumbleholme" ;
+    schema:givenName "Brian" .
 
 person:I402100000140
-    rdf:type fhkb:Person ;
-    rdf:type fhkb:Woman ;
+    rdf:type kin:Woman ;
     rdf:type owl:NamedIndividual ;
+    rdf:type schema:Person ;
     rdfs:label "Emily Quillfeather (1965)" ;
-    fhkb:birthDate "1965" ;
-    fhkb:birthPlace "Port Ellery, Victoria, Australia" ;
-    fhkb:birthYear "1965"^^xsd:integer ;
-    fhkb:familyName "Quillfeather" ;
-    fhkb:gedcomId "I402100000140" ;
-    fhkb:gedcomName "Emily /Quillfeather/" ;
-    fhkb:givenName "Emily" ;
-    fhkb:hasFather person:I402100000128 ;
-    fhkb:hasMother person:I402100000134 ;
-    fhkb:hasSex fhkb:female .
+    kin:birthDatePhrase "1965" ;
+    kin:birthYear "1965"^^xsd:integer ;
+    kin:gedcomId "I402100000140" ;
+    kin:gedcomName "Emily /Quillfeather/" ;
+    kin:hasFather person:I402100000128 ;
+    kin:hasMother person:I402100000134 ;
+    kin:hasSex kin:female ;
+    schema:birthDate "1965"^^xsd:gYear ;
+    schema:birthPlace "Port Ellery, Victoria, Australia" ;
+    schema:familyName "Quillfeather" ;
+    schema:givenName "Emily" .

@@ -32,7 +32,7 @@ app:walkDepth a owl:DatatypeProperty ;
 app:traversalProperty a owl:ObjectProperty ;
     rdfs:label "traversal property" ;
     rdfs:domain skos:Concept ;
-    rdfs:comment "An fhkb: property the query follows from the named person. May repeat." .
+    rdfs:comment "A kin: or schema: property the query follows from the named person. May repeat." .
 
 app:recordKind a owl:DatatypeProperty ;
     rdfs:label "record kind" ;
@@ -42,27 +42,27 @@ app:recordKind a owl:DatatypeProperty ;
 app:yearProperty a owl:ObjectProperty ;
     rdfs:label "year property" ;
     rdfs:domain skos:Concept ;
-    rdfs:comment "The fhkb: property that holds the year of this record." .
+    rdfs:comment "The kin: or schema: property that holds the year of this record." .
 
 app:placeProperty a owl:ObjectProperty ;
     rdfs:label "place property" ;
     rdfs:domain skos:Concept ;
-    rdfs:comment "The fhkb: property that holds the place of this record." .
+    rdfs:comment "The kin: or schema: property that holds the place of this record." .
 
 app:dateProperty a owl:ObjectProperty ;
     rdfs:label "date property" ;
     rdfs:domain skos:Concept ;
-    rdfs:comment "The fhkb: property that holds the date of this record." .
+    rdfs:comment "The kin: or schema: property that holds the date of this record." .
 
 app:nameProperty a owl:ObjectProperty ;
     rdfs:label "name property" ;
     rdfs:domain skos:Concept ;
-    rdfs:comment "An fhkb: property a name filter may match. May repeat." .
+    rdfs:comment "A kin: or schema: property a name filter may match. May repeat." .
 
 app:surnameProperty a owl:ObjectProperty ;
     rdfs:label "surname property" ;
     rdfs:domain skos:Concept ;
-    rdfs:comment "The fhkb: property that holds a family name, used to narrow a family tree." .
+    rdfs:comment "The kin: or schema: property that holds a family name, used to narrow a family tree." .
 
 app:stopWord a owl:DatatypeProperty ;
     rdfs:label "stop word" ;

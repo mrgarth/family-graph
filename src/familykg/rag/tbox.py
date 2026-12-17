@@ -1,8 +1,10 @@
 """The ontology and vocabulary, summarised for the text-to-SPARQL prompt.
 
-Read with SPARQL from ontology/fhkb.ttl and ontology/vocabulary.ttl, so the
-prompt follows the ontology: add a property, a comment or a chain there and
-the model sees it on the next question.
+Read with SPARQL from ontology/kin.ttl, ontology/align.ttl and
+ontology/vocabulary.ttl, so the prompt follows the ontology: add a property, a
+comment or a chain there and the model sees it on the next question. Terms are
+printed with the two prefixes the data uses, schema: and kin:; align.ttl gives
+the schema.org terms our own labels and comments.
 """
 
 from __future__ import annotations
@@ -13,19 +15,17 @@ from pathlib import Path
 from rdflib import Graph, URIRef
 from rdflib.namespace import OWL, RDF, RDFS
 
-from familykg.ns import FHKB
-from familykg.paths import ontology_path, repo_root, vocabulary_path
+from familykg.ns import KIN, SCHEMA
+from familykg.paths import ontology_paths, repo_root, vocabulary_path
 
 
 def _q(graph: Graph, query: str) -> list:
-    return list(graph.query(query, initNs={"owl": OWL, "rdfs": RDFS, "rdf": RDF, "fhkb": FHKB, "skos": "http://www.w3.org/2004/02/skos/core#"}))
+    return list(graph.query(query, initNs={"owl": OWL, "rdfs": RDFS, "rdf": RDF, "kin": KIN, "schema": SCHEMA, "skos": "http://www.w3.org/2004/02/skos/core#"}))
 
 
 def _short(term) -> str:
     text = str(term)
-    if text.startswith(str(FHKB)):
-        return "fhkb:" + text[len(str(FHKB)) :]
-    for prefix, ns in (("xsd", "http://www.w3.org/2001/XMLSchema#"), ("rdfs", str(RDFS)), ("owl", str(OWL))):
+    for prefix, ns in (("schema", str(SCHEMA)), ("kin", str(KIN)), ("xsd", "http://www.w3.org/2001/XMLSchema#"), ("rdfs", str(RDFS)), ("owl", str(OWL))):
         if text.startswith(ns):
             return f"{prefix}:{text[len(ns):]}"
     return f"<{text}>"
@@ -47,8 +47,15 @@ def _chains(graph: Graph, prop: URIRef) -> list[str]:
 def tbox_summary(root: str | None = None) -> str:
     base = Path(root) if root else repo_root()
     graph = Graph()
-    graph.parse(ontology_path(base), format="turtle")
-    lines = ["Classes:"]
+    for path in ontology_paths(base):
+        graph.parse(path, format="turtle")
+    lines = [
+        f"Prefixes: schema: <{SCHEMA}> for people, names, birth and death places, exact birth and death dates,",
+        "parent, children, sibling (full or half) and spouse; kin: <" + str(KIN) + "> for every other term below.",
+        "Use each term with the prefix shown; a schema: term never takes kin: and the other way round.",
+        "",
+        "Classes:",
+    ]
     for cls, label, comment, parent in _q(
         graph,
         """SELECT ?c ?label ?comment ?parent WHERE {
@@ -60,7 +67,7 @@ def tbox_summary(root: str | None = None) -> str:
         extra = f" subClassOf {_short(parent)}" if parent else ""
         note = f" — {comment}" if comment else ""
         lines.append(f"- {_short(cls)} \"{label}\"{extra}{note}")
-    lines.append("Individuals: fhkb:male, fhkb:female (values of fhkb:hasSex).")
+    lines.append("Individuals: kin:male, kin:female (values of kin:hasSex).")
     lines.append("")
     lines.append("Object properties (all materialized: inverses, transitivity, symmetry and chains are already asserted):")
     rows = _q(
@@ -101,8 +108,7 @@ def tbox_summary(root: str | None = None) -> str:
             parts.append(f"— {comment}")
         lines.append(" ".join(parts))
     lines.append("- rdfs:label: every person's display name, \"Given Family (birth year)\".")
-    lines.append("- schema:alternateName: a nickname.")
-    lines.append("- fhkb:marriageDate, fhkb:marriageYear, fhkb:marriagePlace sit on the fhkb:Marriage node, not on people.")
+    lines.append("- kin:marriageDate, kin:marriageYear, kin:marriagePlace sit on the kin:Marriage node, not on people.")
     return "\n".join(lines)
 
 

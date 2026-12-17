@@ -4,7 +4,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from familykg.kinship import classify, pair_sentence, parse_kin_phrase, people_matching
-from familykg.ns import FHKB
+from familykg.ns import KIN, SCHEMA
 
 
 def test_parse_kin_phrases():
@@ -149,7 +149,7 @@ def test_first_cousins_match_the_materialized_chain(sample_store):
     term = parse_kin_phrase("first cousins")
     assert term is not None
     matched = {person for person, _label in people_matching(graph, P["robert"], term).pairs}
-    assert matched == set(graph.objects(P["robert"], FHKB.hasFirstCousin)) == {P["catherine"]}
+    assert matched == set(graph.objects(P["robert"], KIN.hasFirstCousin)) == {P["catherine"]}
 
 
 def _labels(graph: Graph, left: URIRef, right: URIRef) -> list[str]:
@@ -189,24 +189,24 @@ def _tiny_tree() -> tuple[Graph, dict[str, URIRef]]:
     _child(graph, people["G"], people["D"], people["T"])
     _child(graph, people["H"], people["F"], people["U"])
     _child(graph, people["F2"], people["C2"], people["Y"])
-    graph.add((people["D"], FHKB.hasSpouse, people["W"]))
+    graph.add((people["D"], SCHEMA.spouse, people["W"]))
     return graph, people
 
 
 def _person(graph: Graph, name: str, sex: str | None) -> URIRef:
     iri = URIRef(f"http://ex/{name}")
-    graph.add((iri, RDF.type, FHKB.Person))
+    graph.add((iri, RDF.type, SCHEMA.Person))
     graph.add((iri, RDFS.label, Literal(name)))
     if sex == "male":
-        graph.add((iri, FHKB.hasSex, FHKB.male))
+        graph.add((iri, KIN.hasSex, KIN.male))
     elif sex == "female":
-        graph.add((iri, FHKB.hasSex, FHKB.female))
+        graph.add((iri, KIN.hasSex, KIN.female))
     return iri
 
 
 def _child(graph: Graph, child: URIRef, *parents: URIRef) -> None:
     for parent in parents:
-        graph.add((child, FHKB.hasParent, parent))
+        graph.add((child, SCHEMA.parent, parent))
 
 
 def _one(graph: Graph, label: str) -> URIRef:

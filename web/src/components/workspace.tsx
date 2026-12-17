@@ -7,8 +7,10 @@ import { AskView } from "@/components/ask-view";
 import { EditorView } from "@/components/editor";
 import { ExploreView } from "@/components/explore";
 import { ImportView } from "@/components/import-view";
+import { MaterializeTimeoutDialog } from "@/components/materialize-timeout-dialog";
 import { StatusView } from "@/components/status-view";
 import { api } from "@/lib/api";
+import { MATERIALIZE_STALE, isMaterializeTimeout } from "@/lib/materialize-timeout";
 import type { Stats } from "@/lib/results";
 
 type Mode = "tree" | "ask" | "edit" | "import" | "status";
@@ -17,7 +19,7 @@ const TABS: { id: Mode; label: string }[] = [
   { id: "tree", label: "Family tree" },
   { id: "ask", label: "Ask" },
   { id: "edit", label: "Edit" },
-  { id: "import", label: "Import" },
+  { id: "import", label: "Data" },
   { id: "status", label: "System status" },
 ];
 
@@ -28,6 +30,9 @@ export function Workspace() {
   const [editId, setEditId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [timeoutAsk, setTimeoutAsk] = useState<{ rounds: number; budget: number } | null>(null);
+  const [staleNote, setStaleNote] = useState<string | null>(null);
+  const [continuing, setContinuing] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -46,8 +51,14 @@ export function Workspace() {
     setLoading(true);
     setError(null);
     try {
-      const body = await api<{ stats: Stats }>("/api/load-sample", { body: {} });
+      const body = await api<{ stats: Stats; materialize?: string; rounds?: number; budget?: number }>("/api/load-sample", { body: {} });
+      if (isMaterializeTimeout(body)) {
+        setStats(body.stats as Stats);
+        setTimeoutAsk({ rounds: body.rounds, budget: body.budget ?? 10 });
+        return;
+      }
       setStats(body.stats);
+      setStaleNote(null);
       // Pick up the model status too.
       void refresh();
     } catch (exc) {
@@ -57,8 +68,28 @@ export function Workspace() {
     }
   }
 
+  async function continueMaterialize() {
+    setContinuing(true);
+    try {
+      const stats = await api<Stats>("/api/materialize/continue", { method: "POST" });
+      setStats(stats);
+      setTimeoutAsk(null);
+      setStaleNote(null);
+      void refresh();
+    } catch (exc) {
+      setError(exc instanceof Error ? exc.message : "Could not finish recomputing kinship.");
+    } finally {
+      setContinuing(false);
+    }
+  }
+
   function updated(next: Stats) {
     setStats((current) => ({ ...next, model: current?.model, provider: current?.provider }));
+  }
+
+  function kinshipFresh(next: Stats) {
+    updated(next);
+    setStaleNote(null);
   }
 
   return (
@@ -77,6 +108,26 @@ export function Workspace() {
           <Badge variant="outline">{offline ? "API offline" : stats ? `${stats.people} people` : "Loading"}</Badge>
         </nav>
       </header>
+
+      {timeoutAsk ? (
+        <MaterializeTimeoutDialog
+          rounds={timeoutAsk.rounds}
+          budget={timeoutAsk.budget}
+          busy={continuing}
+          onContinue={() => void continueMaterialize()}
+          onStop={() => {
+            setTimeoutAsk(null);
+            setStaleNote(MATERIALIZE_STALE);
+            void refresh();
+          }}
+        />
+      ) : null}
+
+      {staleNote ? (
+        <p className="border-b border-border bg-amber-50 px-4 py-2 text-sm text-amber-950 sm:px-6" role="status">
+          {staleNote}
+        </p>
+      ) : null}
 
       {offline ? (
         <p className="border-b border-border bg-destructive/10 px-4 py-2 text-sm text-destructive sm:px-6" role="alert">
@@ -99,10 +150,27 @@ export function Workspace() {
       ) : null}
       {mode === "ask" ? <AskView key={stats?.triples} stats={stats} onOpenStatus={() => setMode("status")} /> : null}
       {mode === "edit" ? (
-        <EditorView version={stats?.triples} personId={editId} onPick={setEditId} onSaved={updated} />
+        <EditorView
+          version={stats?.triples}
+          personId={editId}
+          onPick={setEditId}
+          onSaved={updated}
+          onKinshipFresh={kinshipFresh}
+          onKinshipStale={() => setStaleNote(MATERIALIZE_STALE)}
+        />
       ) : null}
-      {mode === "import" ? <ImportView stats={stats} onImported={updated} /> : null}
-      {mode === "status" ? <StatusView stats={stats} onStats={updated} onSettingsSaved={() => void refresh()} /> : null}
+      {mode === "import" ? (
+        <ImportView stats={stats} onImported={updated} onKinshipFresh={kinshipFresh} onKinshipStale={() => setStaleNote(MATERIALIZE_STALE)} />
+      ) : null}
+      {mode === "status" ? (
+        <StatusView
+          stats={stats}
+          onStats={updated}
+          onKinshipFresh={kinshipFresh}
+          onKinshipStale={() => setStaleNote(MATERIALIZE_STALE)}
+          onSettingsSaved={() => void refresh()}
+        />
+      ) : null}
     </div>
   );
 }

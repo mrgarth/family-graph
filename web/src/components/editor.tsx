@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MaterializeTimeoutDialog } from "@/components/materialize-timeout-dialog";
 import { api, ApiError } from "@/lib/api";
+import { MATERIALIZE_STALE, isMaterializeTimeout } from "@/lib/materialize-timeout";
 import type { PersonLinkLite, Stats, Violation } from "@/lib/results";
 
 type PersonRecord = {
@@ -43,11 +45,15 @@ export function EditorView({
   personId,
   onPick,
   onSaved,
+  onKinshipFresh,
+  onKinshipStale,
 }: {
   version?: number;
   personId: string | null;
   onPick: (id: string | null) => void;
   onSaved: (stats: Stats) => void;
+  onKinshipFresh?: (stats: Stats) => void;
+  onKinshipStale?: () => void;
 }) {
   const [people, setPeople] = useState<PersonLinkLite[]>([]);
   const [filter, setFilter] = useState("");
@@ -57,6 +63,9 @@ export function EditorView({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<{ message: string; violations: Violation[] } | null>(null);
+  const [timeoutAsk, setTimeoutAsk] = useState<{ rounds: number; budget: number } | null>(null);
+  const [continuing, setContinuing] = useState(false);
+  const [staleNote, setStaleNote] = useState<string | null>(null);
 
   useEffect(() => {
     void api<{ links: PersonLinkLite[] }>("/api/links")
@@ -105,8 +114,17 @@ export function EditorView({
       });
       setForm(body.person);
       setAliases(body.person.alsoKnownAs.join(", "));
+      if (isMaterializeTimeout(body)) {
+        setTimeoutAsk({ rounds: body.rounds, budget: body.budget ?? 10 });
+        setMessage(`Saved ${body.person.label} to your hand edits.`);
+        onSaved(body.stats);
+        if (!form.id && body.person.id) onPick(body.person.id);
+        return;
+      }
+      setStaleNote(null);
       setMessage(`Saved ${body.person.label} to your hand edits. Kinship was recomputed.`);
       onSaved(body.stats);
+      onKinshipFresh?.(body.stats);
       if (!form.id && body.person.id) onPick(body.person.id);
     } catch (exc) {
       const data = exc instanceof ApiError ? exc.body : null;
@@ -123,10 +141,17 @@ export function EditorView({
     if (!form.id || !window.confirm(`Remove ${form.label} and their links from the tree? This is recorded in your hand edits.`)) return;
     setBusy(true);
     try {
-      const body = await api<{ stats: Stats }>(`/api/person?id=${encodeURIComponent(form.id)}`, { method: "DELETE" });
+      const body = await api<{ stats: Stats; materialize?: string; rounds?: number; budget?: number }>(`/api/person?id=${encodeURIComponent(form.id)}`, { method: "DELETE" });
       onSaved(body.stats);
       onPick(null);
+      if (isMaterializeTimeout(body)) {
+        setTimeoutAsk({ rounds: body.rounds, budget: body.budget ?? 10 });
+        setMessage("Removed. Kinship was not recomputed yet.");
+        return;
+      }
+      setStaleNote(null);
       setMessage("Removed.");
+      onKinshipFresh?.(body.stats);
     } catch (exc) {
       setError({ message: exc instanceof Error ? exc.message : "The delete failed.", violations: [] });
     } finally {
@@ -134,8 +159,37 @@ export function EditorView({
     }
   }
 
+  async function continueMaterialize() {
+    setContinuing(true);
+    try {
+      const stats = await api<Stats>("/api/materialize/continue", { method: "POST" });
+      setTimeoutAsk(null);
+      setStaleNote(null);
+      setMessage("Kinship was recomputed.");
+      onSaved(stats);
+      onKinshipFresh?.(stats);
+    } catch (exc) {
+      setError({ message: exc instanceof Error ? exc.message : "Could not finish recomputing kinship.", violations: [] });
+    } finally {
+      setContinuing(false);
+    }
+  }
+
   return (
     <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[18rem_1fr]">
+      {timeoutAsk ? (
+        <MaterializeTimeoutDialog
+          rounds={timeoutAsk.rounds}
+          budget={timeoutAsk.budget}
+          busy={continuing}
+          onContinue={() => void continueMaterialize()}
+          onStop={() => {
+            setTimeoutAsk(null);
+            setStaleNote(MATERIALIZE_STALE);
+            onKinshipStale?.();
+          }}
+        />
+      ) : null}
       <aside className="flex min-h-[16rem] flex-col border-b border-border lg:min-h-0 lg:border-r lg:border-b-0">
         <div className="space-y-2 p-3">
           <Button className="w-full" variant="outline" onClick={() => onPick(null)}>
@@ -267,6 +321,11 @@ export function EditorView({
             ) : null}
           </div>
 
+          {staleNote ? (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950" role="status">
+              {staleNote}
+            </p>
+          ) : null}
           {message ? (
             <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 ring-1 ring-emerald-200" role="status">
               {message}

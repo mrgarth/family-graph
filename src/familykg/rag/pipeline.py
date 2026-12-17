@@ -28,7 +28,7 @@ from rdflib.namespace import RDF, RDFS
 from rdflib.plugins.sparql import prepareQuery
 
 from familykg.llm import LLMError, NoModel, chat
-from familykg.ns import FHKB, SCHEMA
+from familykg.ns import KIN, SCHEMA
 from familykg.paths import ask_log_path
 from familykg.rag.guard import GuardError, check, run
 from familykg.rag.resolve import PersonIndex, Resolution
@@ -54,13 +54,23 @@ triples, so query them directly instead of writing long property paths.
 
 Rules
 - Use only the classes, properties and functions listed here. Never invent a
-  property. Prefixes fhkb:, person:, app:, schema:, rdf:, rdfs:, xsd:, owl:
+  property. Prefixes schema:, kin:, person:, app:, rdf:, rdfs:, xsd:, owl:
   are predeclared, but write PREFIX lines anyway.
+- Two vocabularies: schema: for schema:Person, names (schema:givenName,
+  schema:familyName), birth and death places, exact dates, schema:parent,
+  schema:children, schema:sibling and schema:spouse; kin: for everything
+  else (kin:hasFather, kin:hasAncestor, kin:hasFirstCousin, kin:hasSex,
+  kin:Marriage, kin:birthYear, kin:birthDatePhrase, ...). Use the prefix the
+  ontology below gives each term.
+- Dates: kin:birthDatePhrase / kin:deathDatePhrase hold the date as
+  recorded ("12 Mar 1841", "ABT 1850") and are the ones to show.
+  schema:birthDate / schema:deathDate exist only for exact dates. Compare and
+  sort years with kin:birthYear / kin:deathYear.
 - People the question names have been resolved for you. Bind them with the
   VALUES clause you are given (inside WHERE). Do not match people by name
   strings unless the question gives only a surname or a place.
 - Return each person's rdfs:label as ?xLabel next to ?x, and useful years
-  (fhkb:birthYear, fhkb:deathYear). Use OPTIONAL for facts that may be missing.
+  (kin:birthYear, kin:deathYear). Use OPTIONAL for facts that may be missing.
 - SELECT for lists and facts, ASK for a plain yes/no, CONSTRUCT when the
   answer is a set of links. Add ORDER BY where order helps, and a LIMIT.
 - Use ASK only when the question is yes/no about people it names ("Is A
@@ -68,10 +78,10 @@ Rules
   ("Did anyone marry twice?", "Was someone born in X?") is a SELECT that
   lists who or what, so the answer can say yes and name them.
 - Read only: never INSERT, DELETE, LOAD, SERVICE or FROM.
-- A person with no fhkb:deathDate and no fhkb:deathYear is presumed living.
+- A person with no kin:deathDatePhrase and no kin:deathYear is presumed living.
 - "Born in X" / "died in X": match CONTAINS(LCASE(STR(?place)), "x").
-- fhkb:hasSibling, fhkb:hasFirstCousin and the chains built on them cover
-  full-blood relatives only. Half-siblings are fhkb:hasHalfSibling. For any
+- kin:hasFullSibling, kin:hasFirstCousin and the chains built on them cover
+  full-blood relatives only. Half-siblings are kin:hasHalfSibling. For any
   other relationship (half-cousins, great-great-, cousins removed further
   than the properties name) use the app functions.
 - For "how is A related to B" use app:kinship in both directions.
@@ -87,7 +97,7 @@ App functions (SPARQL extension functions)
   great-grandmother, sibling, brother, sister, half-sister, uncle, aunt,
   great-aunt, niece, nephew, great-nephew, cousin (= first cousin), second
   cousin, third cousin once removed, half first cousin, any cousin, spouse.
-  Expensive: test candidates from one fhkb:Person pattern, not a cross join.
+  Expensive: test candidates from one schema:Person pattern, not a cross join.
 
 Reply with exactly one ```sparql fenced block. After it, one line starting
 "Why:" that says in plain words what the query does.
@@ -113,7 +123,7 @@ Do not mention SPARQL, IRIs or variable names."""
 SUBGRAPH_SYSTEM = """\
 You answer a question about a family tree. A database query could not answer
 it, so you are given the neighbourhood of the people named in the question as
-RDF Turtle (base facts and materialized kinship, using the fhkb: ontology).
+RDF Turtle (base facts and materialized kinship, using schema.org and kin: terms).
 Answer only from these triples. Start with: "I could not answer this with a
 query, so I read the family graph around {names} directly." Then answer in
 one to four plain sentences. If the triples do not contain the answer, say so.
@@ -158,7 +168,7 @@ def values_block(resolution: Resolution, graph: Graph) -> str:
         label = graph.value(URIRef(mention.resolved), RDFS.label)
         lines.append(f'VALUES ?person{n} {{ <{mention.resolved}> }}   # "{mention.text}" = {label}')
     for surname in resolution.surnames:
-        lines.append(f'# "{surname}" is a family name shared by several people: filter on fhkb:familyName.')
+        lines.append(f'# "{surname}" is a family name shared by several people: filter on schema:familyName.')
     return "\n".join(lines)
 
 
@@ -211,13 +221,13 @@ def _nonempty(result: dict) -> bool:
     return bool(result.get("rows"))
 
 
-_KIN_PATH = "(fhkb:hasParent|fhkb:isParentOf|fhkb:hasSpouse|fhkb:hasSibling|fhkb:hasHalfSibling)"
+_KIN_PATH = "(schema:parent|schema:children|schema:spouse|kin:hasFullSibling|kin:hasHalfSibling)"
 _NEIGHBOURS = {
     hops: prepareQuery(
         "SELECT DISTINCT ?n WHERE { "
         + " UNION ".join(["{ BIND(?start AS ?n) }"] + ["{ ?start " + "/".join([_KIN_PATH] * k) + " ?n }" for k in range(1, hops + 1)])
         + " }",
-        initNs={"fhkb": FHKB},
+        initNs={"kin": KIN, "schema": SCHEMA},
     )
     for hops in (1, 2, 3)
 }
@@ -230,12 +240,12 @@ def neighbourhood(graph: Graph, people: list[str], hops: int = SUBGRAPH_HOPS) ->
         nodes |= {row[0] for row in graph.query(_NEIGHBOURS[hops], initBindings={"start": URIRef(person)})}
     sub = Graph()
     bind_prefixes(sub)
-    keep_literals = {RDFS.label, FHKB.birthDate, FHKB.birthYear, FHKB.birthPlace, FHKB.deathDate, FHKB.deathYear, FHKB.deathPlace, FHKB.familyName, FHKB.givenName, SCHEMA.alternateName}
+    keep_literals = {RDFS.label, KIN.birthDatePhrase, KIN.birthYear, SCHEMA.birthPlace, KIN.deathDatePhrase, KIN.deathYear, SCHEMA.deathPlace, SCHEMA.familyName, SCHEMA.givenName, SCHEMA.alternateName}
     for node in nodes:
         for s, p, o in graph.triples((node, None, None)):
-            if p in keep_literals or p in (RDF.type, FHKB.hasSex) or (isinstance(o, URIRef) and o in nodes and str(p).startswith(str(FHKB))):
+            if p in keep_literals or p in (RDF.type, KIN.hasSex) or (isinstance(o, URIRef) and o in nodes and str(p).startswith((str(KIN), str(SCHEMA)))):
                 sub.add((s, p, o))
-        for marriage in graph.subjects(FHKB.hasPartner, node):
+        for marriage in graph.subjects(KIN.hasPartner, node):
             for triple in graph.triples((marriage, None, None)):
                 sub.add(triple)
     return sub

@@ -14,7 +14,7 @@ Stop at the first rung that works.
 1. **Data.** Add a typed property, a class, or a SKOS concept. Do not encode structure in a string.
 2. **RDFS/OWL axiom.** `subPropertyOf`, `inverseOf`, `SymmetricProperty`, `TransitiveProperty`, `propertyChainAxiom`, `domain`, `range`. Then run the reasoner.
 3. **SHACL shape** in `ontology/profile.ttl`, checked with `pyshacl`. Never hand-code a validator.
-4. **SPARQL.** `CONSTRUCT` for derived facts, property paths (`fhkb:hasParent+`, `a|b`, `^p`) for traversal, `VALUES`, `GROUP BY`/`COUNT`, `FILTER NOT EXISTS`, and `ASK` for assertions.
+4. **SPARQL.** `CONSTRUCT` for derived facts, property paths (`schema:parent+`, `a|b`, `^p`) for traversal, `VALUES`, `GROUP BY`/`COUNT`, `FILTER NOT EXISTS`, and `ASK` for assertions.
 5. **A library.** `owlrl`, `pyshacl`, `rdflib.plugins.sparql`.
 6. **Python.** Only for I/O, the API, the natural-language front end, and things RDF cannot express.
 

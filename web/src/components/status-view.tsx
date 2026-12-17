@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MaterializeTimeoutDialog } from "@/components/materialize-timeout-dialog";
 import { api } from "@/lib/api";
+import { MATERIALIZE_STALE, isMaterializeTimeout } from "@/lib/materialize-timeout";
 import type { ModelSettings, Stats } from "@/lib/results";
 
 type LogEntry = {
@@ -18,10 +20,14 @@ type LogEntry = {
 export function StatusView({
   stats,
   onStats,
+  onKinshipFresh,
+  onKinshipStale,
   onSettingsSaved,
 }: {
   stats: Stats | null;
   onStats: (stats: Stats) => void;
+  onKinshipFresh?: (stats: Stats) => void;
+  onKinshipStale?: () => void;
   onSettingsSaved?: () => void;
 }) {
   const [settings, setSettings] = useState<ModelSettings | null>(null);
@@ -32,6 +38,8 @@ export function StatusView({
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
+  const [timeoutAsk, setTimeoutAsk] = useState<{ rounds: number; budget: number } | null>(null);
+  const [continuing, setContinuing] = useState(false);
 
   useEffect(() => {
     void api<ModelSettings>("/api/settings").then((s) => {
@@ -64,7 +72,14 @@ export function StatusView({
   async function reload(kind: "reload" | "rematerialize") {
     setBusy(kind);
     try {
-      onStats(await api<Stats>(`/api/${kind}`, { method: "POST" }));
+      const body = await api<Stats & { materialize?: string; rounds?: number; budget?: number }>(`/api/${kind}`, { method: "POST" });
+      if (kind === "rematerialize" && isMaterializeTimeout(body)) {
+        setTimeoutAsk({ rounds: body.rounds, budget: body.budget ?? 10 });
+        if (body.stats) onStats(body.stats as Stats);
+        return;
+      }
+      onStats(body);
+      if (kind === "rematerialize") onKinshipFresh?.(body);
       setNote(kind === "reload" ? "Reloaded the Turtle files from disk." : "Kinship recomputed and reloaded.");
     } catch (exc) {
       setNote(exc instanceof Error ? exc.message : "The API did not answer.");
@@ -73,8 +88,36 @@ export function StatusView({
     }
   }
 
+  async function continueMaterialize() {
+    setContinuing(true);
+    try {
+      const stats = await api<Stats>("/api/materialize/continue", { method: "POST" });
+      onStats(stats);
+      onKinshipFresh?.(stats);
+      setTimeoutAsk(null);
+      setNote("Kinship recomputed and reloaded.");
+    } catch (exc) {
+      setNote(exc instanceof Error ? exc.message : "The API did not answer.");
+    } finally {
+      setContinuing(false);
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 overflow-y-auto p-4 sm:p-6">
+      {timeoutAsk ? (
+        <MaterializeTimeoutDialog
+          rounds={timeoutAsk.rounds}
+          budget={timeoutAsk.budget}
+          busy={continuing}
+          onContinue={() => void continueMaterialize()}
+          onStop={() => {
+            setTimeoutAsk(null);
+            setNote(MATERIALIZE_STALE);
+            onKinshipStale?.();
+          }}
+        />
+      ) : null}
       <section className="space-y-3">
         <h2 className="font-serif text-2xl">System status</h2>
         {stats ? (

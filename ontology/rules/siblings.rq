@@ -1,0 +1,60 @@
+# Guarded sibling rule. The materializer runs this over the effective ABox.
+# OWL cannot say "a different person who shares these parents" without making
+# someone their own sibling, so this CONSTRUCT is the rule of record.
+#
+# Full siblings: the same two recorded parents (kin:hasFather and/or
+# kin:hasMother). Half siblings: exactly one shared recorded parent.
+# Brother/sister follow the sibling's recorded sex, matching materialize._sex:
+# kin:hasSex kin:male or rdf:type kin:Man counts as male; otherwise
+# kin:hasSex kin:female or rdf:type kin:Woman counts as female; otherwise
+# only the sibling property is written.
+#
+# Pairs are joined through a shared parent, so the engine never forms a
+# cartesian product of people. FILTER(?a != ?b) drops the reflexive pair.
+#
+# rdflib evaluates this query correctly. On the private family graph it is
+# clearly slower than the same logic driven by a parent-to-children index, so
+# materialize.py uses that index at runtime. Tests run this file.
+
+PREFIX kin: <https://w3id.org/family-graph/kin/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+CONSTRUCT {
+  ?a ?sib ?b .
+  ?a ?sexprop ?b .
+}
+WHERE {
+  {
+    SELECT ?a ?b (COUNT(DISTINCT ?p) AS ?shared) WHERE {
+      ?a (kin:hasFather|kin:hasMother) ?p .
+      ?b (kin:hasFather|kin:hasMother) ?p .
+      FILTER(?a != ?b)
+      FILTER(isIRI(?a) && isIRI(?b) && isIRI(?p))
+    }
+    GROUP BY ?a ?b
+  }
+  {
+    SELECT ?a (COUNT(DISTINCT ?pa) AS ?na) WHERE {
+      ?a (kin:hasFather|kin:hasMother) ?pa .
+      FILTER(isIRI(?a) && isIRI(?pa))
+    }
+    GROUP BY ?a
+  }
+  {
+    SELECT ?b (COUNT(DISTINCT ?pb) AS ?nb) WHERE {
+      ?b (kin:hasFather|kin:hasMother) ?pb .
+      FILTER(isIRI(?b) && isIRI(?pb))
+    }
+    GROUP BY ?b
+  }
+  BIND(?shared = 2 && ?na = 2 && ?nb = 2 AS ?full)
+  FILTER(?full || ?shared = 1)
+  BIND(IF(?full, kin:hasFullSibling, kin:hasHalfSibling) AS ?sib)
+  BIND(
+    IF(EXISTS { ?b kin:hasSex kin:male } || EXISTS { ?b rdf:type kin:Man },
+       IF(?full, kin:hasFullBrother, kin:hasHalfBrother),
+       IF(EXISTS { ?b kin:hasSex kin:female } || EXISTS { ?b rdf:type kin:Woman },
+          IF(?full, kin:hasFullSister, kin:hasHalfSister),
+          ?unbound))
+    AS ?sexprop)
+}

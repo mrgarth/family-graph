@@ -1,0 +1,139 @@
+# Alignment: what this project states about the schema.org terms it reuses,
+# and how its own terms map to other vocabularies.
+#
+# Data uses schema.org for schema:Person, given and family names, birth and
+# death places, exact birth and death dates, schema:parent, schema:children,
+# schema:sibling (as a superproperty only) and schema:spouse
+# (docs/design/base-ontology.md, D37). schema.org declares no OWL axioms
+# (only domainIncludes / rangeIncludes), so the axioms the reasoner needs are
+# stated here, in our words, and kept apart from kin.ttl so a reader can see
+# which statements about schema.org terms are ours. schema.org is not
+# imported: its file adds no entailments and is large. Comments below are our
+# own, not copied from schema.org.
+#
+# Every axiom here is OWL 2 RL. The materializer reads kin.ttl and this file.
+#
+# skos:closeMatch links point at GA4GH KIN, Wikidata, RELATIONSHIP, BIO and
+# FOAF. They do not change data and no reasoner applies them.
+
+@prefix align: <https://w3id.org/family-graph/align/> .
+@prefix kin: <https://w3id.org/family-graph/kin/> .
+@prefix schema: <https://schema.org/> .
+@prefix vocab: <https://w3id.org/family-graph/vocab/> .
+@prefix bio: <http://purl.org/vocab/bio/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ga4ghkin: <http://purl.org/ga4gh/kin.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wd: <http://www.wikidata.org/entity/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/family-graph/align/> a owl:Ontology ;
+    rdfs:label "Family Graph alignment to schema.org" ;
+    rdfs:comment "Axioms this project states about the schema.org terms its data reuses, and skos:closeMatch mappings from its own kin: terms to other vocabularies." ;
+    rdfs:seeAlso <https://w3id.org/family-graph/kin/> .
+
+# --- schema.org classes -------------------------------------------------------
+
+schema:Person a owl:Class ;
+    rdfs:label "person" ;
+    rdfs:comment "A person in the family tree. Every person is typed schema:Person; men are also kin:Man, women kin:Woman." .
+
+kin:Man rdfs:subClassOf schema:Person .
+kin:Woman rdfs:subClassOf schema:Person .
+
+# --- schema.org datatype properties --------------------------------------------
+
+schema:givenName a owl:DatatypeProperty ;
+    rdfs:label "given name" ;
+    rdfs:comment "All given names, first and middle, as recorded. Nicknames are schema:alternateName." .
+schema:familyName a owl:DatatypeProperty ;
+    rdfs:label "family name" ;
+    rdfs:comment "The family name (surname) as recorded. Other spellings are kin:surnameVariant." .
+schema:alternateName a owl:DatatypeProperty ;
+    rdfs:label "also known as" ;
+    rdfs:comment "A nickname or other name the person was known by." .
+schema:birthDate a owl:DatatypeProperty ;
+    rdfs:label "birth date" ;
+    rdfs:comment "Only an exact Gregorian date: xsd:date (\"1841-03-12\"), xsd:gYearMonth (\"1841-03\") or xsd:gYear (\"1841\"). Absent for approximate, ranged or free-text dates. The recorded phrase is always kin:birthDatePhrase; compare years with kin:birthYear." .
+schema:deathDate a owl:DatatypeProperty ;
+    rdfs:label "death date" ;
+    rdfs:comment "Only an exact Gregorian date, typed as for schema:birthDate. The recorded phrase is always kin:deathDatePhrase; compare years with kin:deathYear." .
+schema:birthPlace a owl:DatatypeProperty ;
+    rdfs:label "birth place" ;
+    rdfs:comment "The birth place as recorded, a string, usually \"Town, Region, Country\" (not a schema:Place). Match a town with CONTAINS(LCASE(?place), \"town\")." .
+schema:deathPlace a owl:DatatypeProperty ;
+    rdfs:label "death place" ;
+    rdfs:comment "The death place as recorded, a string, usually \"Town, Region, Country\"." .
+
+# --- schema.org object properties ---------------------------------------------
+
+schema:parent a owl:ObjectProperty ;
+    rdfs:label "parent" ;
+    rdfs:comment "From a child to either recorded parent: ?child schema:parent ?parent. Inferred from kin:hasFather and kin:hasMother; not necessarily biological. The inverse, ?parent schema:children ?child, gives children." ;
+    rdfs:domain schema:Person ;
+    rdfs:range schema:Person ;
+    rdfs:subPropertyOf kin:hasAncestor ;
+    owl:inverseOf schema:children .
+schema:children a owl:ObjectProperty ;
+    rdfs:label "child" ;
+    rdfs:comment "From a parent to a child: ?parent schema:children ?child." ;
+    rdfs:subPropertyOf kin:isAncestorOf ;
+    owl:inverseOf schema:parent .
+
+kin:hasFather rdfs:subPropertyOf schema:parent .
+kin:hasMother rdfs:subPropertyOf schema:parent .
+kin:isFatherOf rdfs:subPropertyOf schema:children .
+kin:isMotherOf rdfs:subPropertyOf schema:children .
+
+schema:sibling a owl:ObjectProperty ;
+    rdfs:label "sibling (full or half)" ;
+    rdfs:comment "Any sibling: a full sibling (kin:hasFullSibling) or a half sibling (kin:hasHalfSibling). Never asserted directly; inferred from those two." .
+
+kin:hasFullSibling rdfs:subPropertyOf schema:sibling .
+kin:hasHalfSibling rdfs:subPropertyOf schema:sibling .
+
+schema:spouse a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "spouse" ;
+    rdfs:comment "Between two people who married. Symmetric and materialized both ways. Written for every GEDCOM family with two partners. Each marriage is also a kin:Marriage node with two kin:hasPartner links and optional kin:marriageDate, kin:marriageYear, kin:marriagePlace; count those nodes to find people who married more than once." ;
+    rdfs:domain schema:Person ;
+    rdfs:range schema:Person .
+
+# --- Links to the kinship vocabulary ------------------------------------------
+
+schema:parent rdfs:seeAlso vocab:parent .
+schema:children rdfs:seeAlso vocab:child .
+schema:spouse rdfs:seeAlso vocab:spouse .
+schema:givenName rdfs:seeAlso vocab:givenNames .
+
+# --- Mappings (skos:closeMatch) ------------------------------------------------
+# GA4GH KIN terms are biological; ours are recorded parentage. KIN's full
+# sibling is transitive; ours is not. Wikidata property ids are entities, not
+# OWL properties. None of these is an equivalence.
+
+schema:givenName skos:closeMatch foaf:givenName .
+schema:familyName skos:closeMatch foaf:familyName .
+kin:birthDatePhrase skos:closeMatch schema:birthDate .
+kin:deathDatePhrase skos:closeMatch schema:deathDate .
+kin:nameSuffix skos:closeMatch schema:honorificSuffix .
+kin:marriageDate skos:closeMatch bio:date .
+kin:marriagePlace skos:closeMatch wd:P2842 .
+
+kin:hasSex skos:closeMatch wd:P21, ga4ghkin:KIN_031 .
+kin:male skos:closeMatch wd:Q6581097 .
+kin:female skos:closeMatch wd:Q6581072 .
+
+kin:hasFather skos:closeMatch wd:P22 .
+kin:hasMother skos:closeMatch wd:P25 .
+kin:isFatherOf skos:closeMatch ga4ghkin:KIN_028 .
+kin:isMotherOf skos:closeMatch ga4ghkin:KIN_027 .
+schema:children skos:closeMatch wd:P40, ga4ghkin:KIN_003 .
+kin:isGrandparentOf skos:closeMatch ga4ghkin:KIN_017 .
+kin:isGreatGrandparentOf skos:closeMatch ga4ghkin:KIN_018 .
+kin:hasFullSibling skos:closeMatch ga4ghkin:KIN_008 .
+kin:hasHalfSibling skos:closeMatch ga4ghkin:KIN_012 .
+schema:sibling skos:closeMatch wd:P3373 .
+schema:spouse skos:closeMatch wd:P26 .
+kin:hasPartner skos:closeMatch bio:partner .

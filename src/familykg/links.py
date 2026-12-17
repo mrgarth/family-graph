@@ -10,25 +10,25 @@ from __future__ import annotations
 from rdflib import Graph, RDF, URIRef
 from rdflib.namespace import RDFS
 
-from familykg.ns import FHKB
+from familykg.ns import KIN, SCHEMA
 
 
 def person_links(graph: Graph) -> list[dict]:
     rows: list[dict] = []
-    for person in graph.subjects(RDF.type, FHKB.Person):
+    for person in graph.subjects(RDF.type, SCHEMA.Person):
         if not isinstance(person, URIRef):
             continue
         label = graph.value(person, RDFS.label)
-        sex_node = graph.value(person, FHKB.hasSex)
+        sex_node = graph.value(person, KIN.hasSex)
         sex = None
-        if sex_node == FHKB.male:
+        if sex_node == KIN.male:
             sex = "male"
-        elif sex_node == FHKB.female:
+        elif sex_node == KIN.female:
             sex = "female"
-        father = graph.value(person, FHKB.hasFather)
-        mother = graph.value(person, FHKB.hasMother)
-        year = graph.value(person, FHKB.birthYear)
-        death_year = graph.value(person, FHKB.deathYear)
+        father = graph.value(person, KIN.hasFather)
+        mother = graph.value(person, KIN.hasMother)
+        year = graph.value(person, KIN.birthYear)
+        death_year = graph.value(person, KIN.deathYear)
         rows.append(
             {
                 "id": str(person),
@@ -38,8 +38,8 @@ def person_links(graph: Graph) -> list[dict]:
                 "deathYear": _year(death_year),
                 "father": str(father) if isinstance(father, URIRef) else None,
                 "mother": str(mother) if isinstance(mother, URIRef) else None,
-                "spouses": _objects(graph, person, FHKB.hasSpouse),
-                "siblings": _objects(graph, person, FHKB.hasSibling),
+                "spouses": _objects(graph, person, SCHEMA.spouse),
+                "siblings": _objects(graph, person, KIN.hasFullSibling),
             }
         )
     rows.sort(key=lambda row: row["label"])

@@ -1,22 +1,18 @@
 # Application profile for a person and a marriage.
 #
-# Obligation is expressed with SHACL in shapes.ttl. Mappings point at Dublin Core, FOAF,
-# Schema.org, and PROV-O without replacing fhkb: properties. A close match
-# is not an owl:equivalentProperty.
+# Obligation is expressed with SHACL in shapes.ttl. People, names, places,
+# exact dates, parents, children, siblings and spouses are schema.org terms;
+# the rest are kin: terms (kin.ttl). The skos:closeMatch mappings from kin:
+# terms to FOAF, schema.org, Wikidata, GA4GH KIN and BIO are in align.ttl.
 #
 # Dublin Core describes this profile and the vocabulary records. It does not
-# describe a person's birth. Birth is schema:birthDate via skos:closeMatch.
+# describe a person's birth.
 
-@prefix fhkb: <https://w3id.org/family-graph/fhkb/> .
+@prefix kin: <https://w3id.org/family-graph/kin/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix schema: <https://schema.org/> .
-@prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://w3id.org/family-graph/profile/> a dcterms:Standard ;
     dcterms:title "Person and marriage profile" ;
@@ -26,15 +22,7 @@
 # The SHACL shapes that used to sit here are in shapes.ttl, which import and
 # the editor check with pySHACL.
 
-fhkb:birthDate skos:closeMatch schema:birthDate .
-fhkb:birthPlace skos:closeMatch schema:birthPlace .
-fhkb:deathDate skos:closeMatch schema:deathDate .
-fhkb:deathPlace skos:closeMatch schema:deathPlace .
-fhkb:givenName skos:closeMatch foaf:givenName, schema:givenName .
-fhkb:familyName skos:closeMatch foaf:familyName, schema:familyName .
-fhkb:hasSpouse skos:closeMatch schema:spouse .
-
 # assertedFrom is a local string (document, page, quote). The PROV-O pattern
 # for a later source entity is prov:wasDerivedFrom, from the person to that entity.
-fhkb:assertedFrom rdfs:seeAlso prov:wasDerivedFrom ;
+kin:assertedFrom rdfs:seeAlso prov:wasDerivedFrom ;
     rdfs:comment "Local provenance string. A source entity would use prov:wasDerivedFrom instead of this datatype property." .

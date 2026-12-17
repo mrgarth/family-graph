@@ -35,9 +35,9 @@ Each entry is Python or a workaround that exists on purpose or is under review. 
 
 | Where | Status | Why | Re-test |
 | --- | --- | --- | --- |
-| `materialize.guarded_siblings` | Replaceable | OWL cannot say "a different person who shares both parents" without making people their own siblings. A `CONSTRUCT` with `COUNT(DISTINCT ?parent)` produces identical output (220 full and 16 half sibling pairs). See "Siblings" in the reference. | Compare the `CONSTRUCT` result to `guarded_siblings` on `load_base_graph`. |
+| `materialize.guarded_siblings` | Keep as fallback | OWL cannot say "a different person who shares both parents" without making people their own siblings. `ontology/rules/siblings.rq` is that CONSTRUCT and matches the old pair scan. On the private graph (2026-12-16) rdflib CONSTRUCT was 543 ms against 12.9 ms for the pair scan and 7.5 ms for a parent-to-children index, so materialize runs the index. | `tests/test_siblings.py` compares the query file, the index, and a brute-force reference. |
 | `materialize.apply_property_chains` | Replaceable | Written because `reasonable` skips chains. `owlrl` applies them. After `owlrl` runs, this function adds 0 triples. | Run `owlrl`, then `apply_property_chains`. Expect an empty list. |
-| `materialize` use of `reasonable` | Keep for now | `owlrl` plus the same `_keep_derived` filter reproduces the data folder's `derived.ttl` exactly (5561 triples) but takes about 7 s. Switching is a speed choice, not a correctness one. | Diff `owlrl` output against the data folder's `derived.ttl`. |
+| `materialize` use of `reasonable` | Keep for now | `owlrl` plus the same `_keep_derived` filter reproduces the data folder's `derived.ttl` exactly (5561 triples) but takes about 7 s. Switching is a speed choice, not a correctness one. The reasoner loop runs to a fixpoint and checks a 10 s budget between rounds (D39). | Diff `owlrl` output against the data folder's `derived.ttl`. `tests/test_materialize_timeout.py` covers the budget. |
 | `vocab.py` `Walk:`/`Depth:`/`Along:`/`Record:` regexes | Replaceable | Structured settings stored in `skos:scopeNote` text and regexed back out. Use real properties in `ontology/vocabulary.ttl` and read them with `graph.value`. | Round-trip every concept before and after. |
 | `kinship.py` BFS over parent links | Open question | SPARQL property paths return reachability, not path length. Cousin degree and removal need the distances. Options: one chain axiom per degree, or generate fixed-length path queries from data. Not yet decided. | Compare labels against `tests/test_kinship.py` and `tests/test_kinship_terms.py`. |
 | `rag/resolve.py` alias index and fuzzy matching | Keep | Matching a typed name to people is scoring, not a graph property. | `tests/test_resolve.py`. |
@@ -58,6 +58,6 @@ Even then, keep the graph logic in SPARQL or an axiom and pass the result to Pyt
 - Structured value: give it a typed property with a datatype, and a SHACL constraint if it is required.
 - Concept or category: give it an IRI and a `skos:prefLabel`. Do not use a string tag.
 - Derived fact: never assert it. Write the rule, then materialize.
-- Provenance: `fhkb:assertedFrom` on the data, per `.cursor/rules/family-tree-data.mdc`.
+- Provenance: `kin:assertedFrom` on the data, per `.cursor/rules/family-tree-data.mdc`.
 - Do not assert siblings or ancestors. They are derived.
 - A new relation: declare `rdfs:label`, `rdfs:domain`, `rdfs:range`, and `owl:inverseOf` where one exists.

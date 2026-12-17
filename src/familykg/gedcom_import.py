@@ -2,22 +2,35 @@
 
 Only parentage, a single spouse link, sex, names, nicknames, dates and places
 are asserted. Children, siblings, and ancestors are left for materialization.
+
+Terms (D37): people are ``schema:Person`` with schema.org names and places;
+parentage by role, sex, the marriage node and GEDCOM bookkeeping are ``kin:``.
+A date is written three ways: the recorded phrase (``kin:birthDatePhrase``),
+the year read from it (``kin:birthYear``), and, only when the phrase is an
+exact Gregorian date, ``schema:birthDate`` typed ``xsd:date``,
+``xsd:gYearMonth`` or ``xsd:gYear``.
 """
 
 from __future__ import annotations
 
+import calendar
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from rdflib import Graph, URIRef
-from rdflib.namespace import OWL, RDF, RDFS
+from rdflib import Graph, Literal, URIRef
+from rdflib.namespace import OWL, RDF, RDFS, XSD
 
-from familykg.ns import FHKB, PERSON, SCHEMA
+from familykg.ns import KIN, PERSON, SCHEMA
 from familykg.turtle_io import bind_prefixes, literal
 
 _YEAR = re.compile(r"(1[5-9]\d{2}|20\d{2})")
 _NAME = re.compile(r"^(.*?)\s*/([^/]*)/\s*(.*)$")
+_MONTHS = {name: n for n, name in enumerate(("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"), start=1)}
+# A GEDCOM date with no qualifier: [[day] month] year. Anything else
+# (ABT, BEF, AFT, EST, CAL, BET ... AND, FROM ... TO, a calendar escape such as
+# @#DJULIAN@, a dual year such as 1750/51, free text) is not exact.
+_EXACT = re.compile(r"^(?:(?:(\d{1,2})\s+)?([A-Z]{3})\s+)?(\d{4})$")
 
 
 @dataclass
@@ -51,6 +64,53 @@ def extract_year(text: str | None) -> int | None:
         return None
     match = _YEAR.search(text)
     return int(match.group(1)) if match else None
+
+
+def exact_date(text: str | None) -> Literal | None:
+    """The schema.org form of a recorded date, only when it is exact.
+
+    ``12 MAR 1841`` -> ``"1841-03-12"^^xsd:date``, ``MAR 1841`` ->
+    ``"1841-03"^^xsd:gYearMonth``, ``1841`` -> ``"1841"^^xsd:gYear``. Month
+    names are GEDCOM's three-letter English abbreviations, in any case.
+    Approximate, ranged, non-Gregorian and free-text dates give None; their
+    year still goes in kin:birthYear / kin:deathYear (``extract_year``).
+    """
+    if not text:
+        return None
+    match = _EXACT.match(" ".join(text.split()).upper())
+    if not match:
+        return None
+    day_text, month_text, year_text = match.groups()
+    year = int(year_text)
+    if month_text is None:
+        return Literal(year_text, datatype=XSD.gYear)
+    month = _MONTHS.get(month_text)
+    if month is None:
+        return None
+    if day_text is None:
+        return Literal(f"{year_text}-{month:02d}", datatype=XSD.gYearMonth)
+    day = int(day_text)
+    if not 1 <= day <= calendar.monthrange(year, month)[1]:
+        return None
+    return Literal(f"{year_text}-{month:02d}-{day:02d}", datatype=XSD.date)
+
+
+def date_triples(person: URIRef, phrase: str | None, which: str) -> list[tuple]:
+    """Phrase, year and (when exact) schema.org date for a birth or a death."""
+    if not phrase:
+        return []
+    phrase_property, year_property, date_property = {
+        "birth": (KIN.birthDatePhrase, KIN.birthYear, SCHEMA.birthDate),
+        "death": (KIN.deathDatePhrase, KIN.deathYear, SCHEMA.deathDate),
+    }[which]
+    triples = [(person, phrase_property, literal(phrase))]
+    year = extract_year(phrase)
+    if year is not None:
+        triples.append((person, year_property, literal(year)))
+    exact = exact_date(phrase)
+    if exact is not None:
+        triples.append((person, date_property, exact))
+    return triples
 
 
 def parse_gedcom_name(raw: str) -> dict[str, str | list[str]]:
@@ -147,43 +207,38 @@ def gedcom_to_graph(text: str) -> tuple[Graph, dict[str, int]]:
         display = str(parsed["display"]) or xref
         label = f"{display} ({year})" if year else display
         labels[xref] = label
-        graph.add((iri, RDF.type, FHKB.Person))
+        graph.add((iri, RDF.type, SCHEMA.Person))
         graph.add((iri, RDF.type, OWL.NamedIndividual))
         graph.add((iri, RDFS.label, literal(label)))
-        graph.add((iri, FHKB.gedcomId, literal(xref)))
+        graph.add((iri, KIN.gedcomId, literal(xref)))
         if name_node and name_node.text().strip():
-            graph.add((iri, FHKB.gedcomName, literal(name_node.text().strip())))
+            graph.add((iri, KIN.gedcomName, literal(name_node.text().strip())))
             for nick in name_node.children_tagged("NICK"):
                 if nick.text().strip():
                     graph.add((iri, SCHEMA.alternateName, literal(nick.text().strip())))
         if parsed["given"]:
-            graph.add((iri, FHKB.givenName, literal(str(parsed["given"]))))
+            graph.add((iri, SCHEMA.givenName, literal(str(parsed["given"]))))
         if parsed["family"]:
-            graph.add((iri, FHKB.familyName, literal(str(parsed["family"]))))
+            graph.add((iri, SCHEMA.familyName, literal(str(parsed["family"]))))
         if parsed["suffix"]:
-            graph.add((iri, FHKB.nameSuffix, literal(str(parsed["suffix"]))))
+            graph.add((iri, KIN.nameSuffix, literal(str(parsed["suffix"]))))
         for variant in parsed["variants"]:
-            graph.add((iri, FHKB.surnameVariant, literal(str(variant))))
+            graph.add((iri, KIN.surnameVariant, literal(str(variant))))
         sex = (person.child("SEX").text().strip() if person.child("SEX") else "").upper()
         if sex == "M":
-            graph.add((iri, RDF.type, FHKB.Man))
-            graph.add((iri, FHKB.hasSex, FHKB.male))
+            graph.add((iri, RDF.type, KIN.Man))
+            graph.add((iri, KIN.hasSex, KIN.male))
         elif sex == "F":
-            graph.add((iri, RDF.type, FHKB.Woman))
-            graph.add((iri, FHKB.hasSex, FHKB.female))
-        if birth:
-            graph.add((iri, FHKB.birthDate, literal(birth)))
-        if year is not None:
-            graph.add((iri, FHKB.birthYear, literal(year)))
+            graph.add((iri, RDF.type, KIN.Woman))
+            graph.add((iri, KIN.hasSex, KIN.female))
+        for triple in date_triples(iri, birth, "birth"):
+            graph.add(triple)
         if birth_place:
-            graph.add((iri, FHKB.birthPlace, literal(birth_place)))
-        if death:
-            graph.add((iri, FHKB.deathDate, literal(death)))
-        death_year = extract_year(death)
-        if death_year is not None:
-            graph.add((iri, FHKB.deathYear, literal(death_year)))
+            graph.add((iri, SCHEMA.birthPlace, literal(birth_place)))
+        for triple in date_triples(iri, death, "death"):
+            graph.add(triple)
         if death_place:
-            graph.add((iri, FHKB.deathPlace, literal(death_place)))
+            graph.add((iri, SCHEMA.deathPlace, literal(death_place)))
 
     marriages = 0
     for fam in families:
@@ -197,25 +252,25 @@ def gedcom_to_graph(text: str) -> tuple[Graph, dict[str, int]]:
             if not child_id:
                 continue
             if husb_id:
-                graph.add((PERSON[child_id], FHKB.hasFather, PERSON[husb_id]))
+                graph.add((PERSON[child_id], KIN.hasFather, PERSON[husb_id]))
             if wife_id:
-                graph.add((PERSON[child_id], FHKB.hasMother, PERSON[wife_id]))
+                graph.add((PERSON[child_id], KIN.hasMother, PERSON[wife_id]))
         if husb_id and wife_id:
-            graph.add((PERSON[husb_id], FHKB.hasSpouse, PERSON[wife_id]))
+            graph.add((PERSON[husb_id], SCHEMA.spouse, PERSON[wife_id]))
             marriage: URIRef = PERSON[xref]
-            graph.add((marriage, RDF.type, FHKB.Marriage))
+            graph.add((marriage, RDF.type, KIN.Marriage))
             graph.add((marriage, RDFS.label, literal(f"{labels.get(husb_id, husb_id)} and {labels.get(wife_id, wife_id)}")))
-            graph.add((marriage, FHKB.gedcomId, literal(xref)))
-            graph.add((marriage, FHKB.hasPartner, PERSON[husb_id]))
-            graph.add((marriage, FHKB.hasPartner, PERSON[wife_id]))
+            graph.add((marriage, KIN.gedcomId, literal(xref)))
+            graph.add((marriage, KIN.hasPartner, PERSON[husb_id]))
+            graph.add((marriage, KIN.hasPartner, PERSON[wife_id]))
             date, place = _event(fam, "MARR")
             if date:
-                graph.add((marriage, FHKB.marriageDate, literal(date)))
+                graph.add((marriage, KIN.marriageDate, literal(date)))
                 married_year = extract_year(date)
                 if married_year is not None:
-                    graph.add((marriage, FHKB.marriageYear, literal(married_year)))
+                    graph.add((marriage, KIN.marriageYear, literal(married_year)))
             if place:
-                graph.add((marriage, FHKB.marriagePlace, literal(place)))
+                graph.add((marriage, KIN.marriagePlace, literal(place)))
             marriages += 1
 
     return graph, {"people": len(people), "marriages": marriages, "triples": len(graph)}

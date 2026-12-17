@@ -52,7 +52,7 @@ def test_limit_is_enforced_on_execution(sample_store):
 
 
 def test_prefixes_are_predeclared(sample_store):
-    result = run_sparql(sample_store.graph, "SELECT ?x WHERE { ?x a fhkb:Person } LIMIT 3")
+    result = run_sparql(sample_store.graph, "SELECT ?x WHERE { ?x a schema:Person } LIMIT 3")
     assert len(result["rows"]) == 3
 
 
@@ -66,13 +66,13 @@ def test_app_kinship_functions(sample_store):
     assert result["rows"][0]["k"]["value"] == "third cousin"
     result = run_sparql(
         sample_store.graph,
-        f'SELECT ?x WHERE {{ ?x a fhkb:Person . FILTER(app:isKin(?x, <{P["ada"]}>, "half second cousin")) }}',
+        f'SELECT ?x WHERE {{ ?x a schema:Person . FILTER(app:isKin(?x, <{P["ada"]}>, "half second cousin")) }}',
     )
     assert [r["x"]["value"] for r in result["rows"]] == [str(P["joan"])]
 
 
 def test_runtime_errors_become_guard_errors(sample_store):
-    checked = check('SELECT ?x WHERE { ?x a fhkb:Person . FILTER(app:isKin(?x, ?x, "nemesis")) }')
+    checked = check('SELECT ?x WHERE { ?x a schema:Person . FILTER(app:isKin(?x, ?x, "nemesis")) }')
     result = run(sample_store.graph, checked)
     assert result["rows"] == []  # an error inside FILTER is false, per SPARQL
 
